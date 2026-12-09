@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useNavigate, Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Route, Routes, useNavigate, useLocation, Link } from 'react-router-dom';
 import { Toaster, toast } from 'sonner';
 import Layout from '@/components/layout/Layout';
 import RequireAuth from '@/components/layout/RequireAuth';
@@ -7,7 +7,7 @@ import Landing from '@/pages/Landing';
 import { useSocket } from '@/hooks/useSocket';
 import { useAuth } from '@/store/auth';
 import { useQueue } from '@/store/queue';
-import { sounds } from '@/lib/sounds';
+import { sounds, unlockAudio } from '@/lib/sounds';
 import Spinner from '@/components/ui/Spinner';
 import { API_URL } from '@/lib/api';
 
@@ -112,10 +112,39 @@ function ServerWakeNotice() {
   return null;
 }
 
+/** Realm sound layer: unlocks audio on the first gesture, ticks on buttons, whooshes between pages. */
+function RealmAudio() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    const tap = (e) => {
+      if (e.target.closest?.('.realm-btn, .realm-chip, nav a')) sounds.tap();
+    };
+    addEventListener('pointerdown', unlock, { capture: true });
+    addEventListener('keydown', unlock, { capture: true });
+    addEventListener('click', tap, { capture: true });
+    return () => {
+      removeEventListener('pointerdown', unlock, { capture: true });
+      removeEventListener('keydown', unlock, { capture: true });
+      removeEventListener('click', tap, { capture: true });
+    };
+  }, []);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    sounds.page();
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <>
       <GlobalSocketEvents />
+      <RealmAudio />
       <ServerWakeNotice />
       <Toaster
         theme="dark"
