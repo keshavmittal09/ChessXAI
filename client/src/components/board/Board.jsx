@@ -3,13 +3,26 @@ import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
 import PromotionPicker from './PromotionPicker';
 import { PIECE_CODES, pieceSrc } from './PieceIcon';
+import KingDust from './KingDust';
 
 const LIGHT = '#dfe6d8';
 const DARK = '#5e8478';
 // Merida pieces rendered as images: crisp at any size and identical everywhere in the app.
-const PIECES = Object.fromEntries(
-  PIECE_CODES.map((code) => [code, (props) => <img src={pieceSrc(code)} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block', ...props?.svgStyle }} />]),
-);
+// `hidden` is the square of a king that has turned to dust (checkmate), drawn by KingDust instead.
+const piecesFor = (hidden) =>
+  Object.fromEntries(
+    PIECE_CODES.map((code) => [
+      code,
+      (props) => (
+        <img
+          src={pieceSrc(code)}
+          alt=""
+          draggable={false}
+          style={{ width: '100%', height: '100%', display: 'block', ...props?.svgStyle, ...(hidden && props?.square === hidden && code[1] === 'K' ? { visibility: 'hidden' } : null) }}
+        />
+      ),
+    ]),
+  );
 
 function kingSquare(chess, color) {
   for (const row of chess.board()) for (const sq of row) if (sq && sq.type === 'k' && sq.color === color) return sq.square;
@@ -36,6 +49,11 @@ export default function Board({ fen, orientation = 'white', movable = null, onMo
     setSelected(null);
     setPromo(null);
   }
+
+  const mated = chess.isCheckmate() ? kingSquare(chess, chess.turn()) : null;
+  const [dustFen, setDustFen] = useState(null);
+  const hiddenKing = mated && dustFen === fen ? mated : null;
+  const pieces = useMemo(() => piecesFor(hiddenKing), [hiddenKing]);
 
   const canMoveNow = movable && chess.turn() === movable && !chess.isGameOver();
   const targets = useMemo(
@@ -85,7 +103,7 @@ export default function Board({ fen, orientation = 'white', movable = null, onMo
           allowDrawingArrows: true,
           arrows,
           squareStyles,
-          pieces: PIECES,
+          pieces,
           lightSquareStyle: { backgroundColor: LIGHT },
           darkSquareStyle: { backgroundColor: DARK },
           boardStyle: { overflow: 'hidden' },
@@ -104,6 +122,7 @@ export default function Board({ fen, orientation = 'white', movable = null, onMo
           },
         }}
       />
+      {mated && <KingDust key={fen} square={mated} color={chess.turn()} orientation={orientation} onHide={() => setDustFen(fen)} />}
       {promo && (
         <PromotionPicker
           color={movable}
