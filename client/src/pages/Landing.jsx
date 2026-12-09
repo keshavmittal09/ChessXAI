@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import PieceIcon from '@/components/board/PieceIcon';
 import { Link, useNavigate } from 'react-router-dom';
 import JourneyCanvas from '@/components/realm/JourneyCanvas';
+import SnapIntro from '@/components/realm/SnapIntro';
 import { useAuth } from '@/store/auth';
 import { useQueue } from '@/store/queue';
 import { AI_LEVELS } from '@/lib/aiLevels';
 import { post } from '@/lib/api';
-import { sounds } from '@/lib/sounds';
+import { afterUnlock, sounds } from '@/lib/sounds';
 import { useSettings } from '@/store/settings';
 import { Volume2, VolumeX } from 'lucide-react';
 
@@ -20,6 +21,8 @@ export default function Landing() {
   const navigate = useNavigate();
   const [chapter, setChapter] = useState(0);
   const [awakened, setAwakened] = useState(false);
+  // The snap opening plays once per browser session, and never under reduced motion.
+  const [intro, setIntro] = useState(() => !sessionStorage.getItem('endgame-snapped') && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [level, setLevel] = useState(4);
   const levelRef = useRef(4);
   const barRef = useRef(null);
@@ -60,10 +63,12 @@ export default function Landing() {
   useEffect(() => {
     if (!sound) return;
     let stop = sounds.ambience();
-    const start = () => {
-      stop();
-      stop = sounds.ambience();
-    };
+    // The gesture only starts resuming audio, so begin the wind once it is actually running.
+    const start = () =>
+      afterUnlock(() => {
+        stop();
+        stop = sounds.ambience();
+      });
     addEventListener('pointerdown', start, { once: true });
     addEventListener('keydown', start, { once: true });
     return () => {
@@ -85,6 +90,7 @@ export default function Landing() {
 
   return (
     <div className="relative text-text">
+      {intro && <SnapIntro onDone={() => setIntro(false)} />}
       <JourneyCanvas levelRef={levelRef} onProgress={onProgress} oracleActive={onOracle} onImpact={sounds.impact} />
       <div ref={barRef} className="fixed left-0 top-0 z-50 h-[3px] bg-accent" style={{ width: 0 }} />
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[2]" style={{ boxShadow: 'inset 0 0 100px 20px #101d2455' }} />
