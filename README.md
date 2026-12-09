@@ -111,6 +111,25 @@ classifications and accuracy **itself**, so accuracy cannot be faked. The result
 The reply is checked: if it mentions any move not in those facts it is discarded and an engine-grounded
 template explanation is used instead. Without `AI_API_KEY` the template is always used.
 
+**Frontend & UI/UX system ("Ascendant Realms").** The UI follows the team's approved design system:
+a moonlit realm with a serif display face, sage/mint palette and named scenes. Tokens live in
+`client/src/index.css` (`@theme`), and shared primitives (`realm-panel`, `realm-btn`, `realm-chip`,
+`realm-board`) mean every page inherits the look; pages contain no hard-coded colours.
+
+| Route | Scene | Purpose |
+|---|---|---|
+| `/` | The Journey | Scroll-driven landing (canvas world, 4 chapters, Oracle difficulty picker) |
+| `/login`, `/signup` | The Gateway | Auth with client + server validation |
+| `/play` | The Battlefield | Matchmaking, live stats, live games, friend challenge |
+| `/ai` | The Oracle | Battle setup (8 named levels) → AI arena |
+| `/game/:id`, `/watch/:id` | The Arena / Observatory | 3-column arena: scene info, board, journal + chat |
+| `/review/:id` | Chamber of Wisdom | Eval bar/graph, accuracy, AI coach |
+| `/puzzles`, `/leaderboard`, `/u/:name`, `/admin` | Trials, Hall of Legends, Your Legacy, Command Centre | |
+
+Performance: only the landing ships in the first bundle; every other scene is a lazy chunk. The realm
+backdrop canvas draws **once** on board scenes (game/review/watch/puzzles), runs at ~30 fps elsewhere,
+pauses in hidden tabs, caps device-pixel-ratio at 1.5, and honours `prefers-reduced-motion`.
+
 ## Local Setup
 
 Requires **Node.js 20+**. No MongoDB install needed: `npm run db` starts a local single-node replica set
@@ -171,6 +190,8 @@ Spectators need no account: open any `/watch/:id` link.
 | GET/PATCH | /admin/stats, /admin/reports(/:id), /admin/users(/:id), /admin/games, /admin/games/:id/void | Admin |
 
 ## Deployment
+
+Step-by-step checklist (about 15 minutes): **[DEPLOY.md](DEPLOY.md)**.
 
 - **Backend → Render** (Web Service, root `server`, build `npm install`, start `npm start`). Env: `MONGO_URI`
   (Atlas), `JWT_SECRET`, `CLIENT_URL` (the Vercel URL), `AI_API_KEY`, `NODE_ENV=production`. Sockets need a
