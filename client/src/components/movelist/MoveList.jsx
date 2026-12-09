@@ -27,12 +27,12 @@ export default function MoveList({ moves, current, onSelect, classifications, cl
         aria-current={active ? 'step' : undefined}
         aria-label={`${Math.ceil(ply / 2)}${ply % 2 ? '.' : '...'} ${m.san}${cls ? `, ${cls}` : ''}`}
         className={`flex items-center justify-between gap-1 rounded px-2 py-0.5 text-left font-mono text-sm ${
-          active ? 'bg-accent text-black' : 'hover:bg-surface-2'
+          active ? 'bg-accent text-ink' : 'hover:bg-surface-2'
         } ${onSelect ? 'cursor-pointer' : 'cursor-default'}`}
       >
         <span>{m.san}</span>
         {meta && meta.symbol && (
-          <span className="text-xs font-bold" style={{ color: active ? '#000' : meta.color }} aria-hidden>
+          <span className="text-xs font-bold" style={{ color: active ? '#102923' : meta.color }} aria-hidden>
             {meta.symbol}
           </span>
         )}

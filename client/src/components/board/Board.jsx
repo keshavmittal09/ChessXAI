@@ -50,27 +50,26 @@ export default function Board({ fen, orientation = 'white', movable = null, onMo
     return onMove?.(from, to) ?? false;
   }
 
-  const squareStyles = {};
+  // Each square gets ONE `background` (layers composed) so React never mixes shorthand/longhand.
+  const layers = {};
+  const add = (sq, layer) => (layers[sq] ??= []).push(layer);
+  const tint = (c) => `linear-gradient(${c}, ${c})`;
   if (lastMove) {
-    squareStyles[lastMove.from] = { background: 'rgba(245,165,36,0.35)' };
-    squareStyles[lastMove.to] = { background: 'rgba(245,165,36,0.45)' };
+    add(lastMove.from, tint('rgba(245,165,36,0.35)'));
+    add(lastMove.to, tint('rgba(245,165,36,0.45)'));
   }
   if (chess.inCheck()) {
     const k = kingSquare(chess, chess.turn());
-    if (k) squareStyles[k] = { background: 'radial-gradient(circle, rgba(229,72,77,0.95) 0%, rgba(229,72,77,0.5) 45%, transparent 75%)' };
+    if (k) add(k, 'radial-gradient(circle, rgba(229,72,77,0.95) 0%, rgba(229,72,77,0.5) 45%, transparent 75%)');
   }
-  if (selected) squareStyles[selected] = { ...squareStyles[selected], background: 'rgba(245,165,36,0.55)' };
+  if (selected) add(selected, tint('rgba(245,165,36,0.55)'));
   for (const m of targets) {
-    squareStyles[m.to] = {
-      ...squareStyles[m.to],
-      backgroundImage: m.captured
-        ? 'radial-gradient(circle, transparent 58%, rgba(0,0,0,0.28) 60%)'
-        : 'radial-gradient(circle, rgba(0,0,0,0.25) 22%, transparent 24%)',
-    };
+    add(m.to, m.captured ? 'radial-gradient(circle, transparent 58%, rgba(0,0,0,0.28) 60%)' : 'radial-gradient(circle, rgba(0,0,0,0.25) 22%, transparent 24%)');
   }
+  const squareStyles = Object.fromEntries(Object.entries(layers).map(([sq, l]) => [sq, { background: [...l].reverse().join(', ') }]));
 
   return (
-    <div className="relative aspect-square w-full min-w-[300px] select-none">
+    <div className="realm-board relative aspect-square w-full min-w-[280px] select-none">
       <Chessboard
         options={{
           id,
@@ -83,7 +82,7 @@ export default function Board({ fen, orientation = 'white', movable = null, onMo
           squareStyles,
           lightSquareStyle: { backgroundColor: LIGHT },
           darkSquareStyle: { backgroundColor: DARK },
-          boardStyle: { borderRadius: 6, overflow: 'hidden', boxShadow: '0 8px 30px rgba(0,0,0,0.45)' },
+          boardStyle: { overflow: 'hidden' },
           allowDragging: Boolean(canMoveNow),
           canDragPiece: ({ piece }) => Boolean(canMoveNow) && piece?.pieceType?.[0] === movable,
           onPieceDrop: ({ sourceSquare, targetSquare }) => (targetSquare ? attempt(sourceSquare, targetSquare) : false),

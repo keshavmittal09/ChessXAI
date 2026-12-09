@@ -14,7 +14,7 @@ export default function Chat({ messages, onSend, disabled, meId }) {
   const visible = muted ? messages.filter((m) => m.userId === meId) : messages;
 
   return (
-    <section className="flex min-h-0 flex-col rounded-lg bg-surface" aria-label="Game chat">
+    <section className="flex min-h-0 flex-col border border-line/70 bg-[#0a2023aa]" aria-label="Game chat">
       <header className="flex items-center justify-between border-b border-line/60 px-3 py-2 text-sm">
         <span className="font-semibold">Chat</span>
         <div className="flex gap-2 text-xs text-muted">
@@ -35,7 +35,7 @@ export default function Chat({ messages, onSend, disabled, meId }) {
             {visible.map((m, i) => (
               <p key={i} className="break-words">
                 <span className={`font-semibold ${m.userId === meId ? 'text-accent' : 'text-white'}`}>{m.username}:</span>{' '}
-                <span className="text-[#d8d4cc]">{m.text}</span>
+                <span className="text-[#d0e1db]">{m.text}</span>
               </p>
             ))}
             <div ref={endRef} />
@@ -56,9 +56,9 @@ export default function Chat({ messages, onSend, disabled, meId }) {
               disabled={disabled}
               placeholder={disabled ? 'Only players can chat' : 'Message…'}
               aria-label="Chat message"
-              className="min-w-0 flex-1 rounded-md bg-surface-2 px-3 py-1.5 text-sm outline-none placeholder:text-muted"
+              className="min-w-0 flex-1 bg-surface-2 px-3 py-1.5 text-sm outline-none placeholder:text-muted"
             />
-            <button type="submit" disabled={disabled || !text.trim()} className="rounded-md bg-accent px-3 text-black disabled:opacity-40" aria-label="Send">
+            <button type="submit" disabled={disabled || !text.trim()} className="bg-accent px-3 text-ink disabled:opacity-40" aria-label="Send">
               <Send size={16} />
             </button>
           </form>
