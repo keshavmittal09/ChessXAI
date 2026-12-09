@@ -237,3 +237,43 @@ input[type='range'] {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Matchmaking portal: a ring of sparks spinning around the searching tile. */
+.portal-ring {
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  border-radius: 2px;
+  background: repeating-conic-gradient(from var(--portal-a), #ffb347 0 2deg, transparent 2deg 9deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 2px;
+  filter: drop-shadow(0 0 4px #ff8a2a) drop-shadow(0 0 10px #ff6a0088);
+  animation: portal-sweep 2.4s linear infinite;
+}
+.portal-dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(#ffb347 0 14deg, transparent 14deg 40deg);
+  -webkit-mask: radial-gradient(circle, transparent 3px, #000 4px);
+  mask: radial-gradient(circle, transparent 3px, #000 4px);
+  filter: drop-shadow(0 0 4px #ff8a2a);
+  animation: portal-spin 1.2s linear infinite;
+}
+@property --portal-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes portal-sweep {
+  to { --portal-a: 360deg; }
+}
+@keyframes portal-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-ring, .portal-dot { animation: none; }
+}
