@@ -9,7 +9,7 @@ import Button from '@/components/ui/Button';
  * "Ask the Oracle" upgrades it to an LLM explanation that is checked against the engine's moves
  * and cached for everyone.
  */
-export default function CoachPanel({ gameId, ply, move, cls, loss, bestSan, note, coached, summary, onJump }) {
+export default function CoachPanel({ gameId, ply, move, cls, loss, bestSan, note, coached, summary, onJump, onFirstMistake }) {
   const [ai, setAi] = useState(coached ?? {});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -67,7 +67,14 @@ export default function CoachPanel({ gameId, ply, move, cls, loss, bestSan, note
           {error && <p className="text-xs text-muted">{error}</p>}
         </div>
       ) : (
-        <p className="text-sm text-muted">Step through the moves with ← → or click a key moment. Every move gets an explanation.</p>
+        <div className="space-y-3">
+          <p className="text-sm text-muted">Step through the moves with ← → or click a key moment. Every move gets an explanation.</p>
+          {onFirstMistake && (
+            <Button size="md" onClick={onFirstMistake} className="w-full">
+              Show my first mistake
+            </Button>
+          )}
+        </div>
       )}
 
       {summary && (

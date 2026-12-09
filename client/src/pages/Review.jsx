@@ -116,6 +116,8 @@ export default function Review() {
   useEffect(() => {
     const h = (e) => {
       if (e.target.closest('input, textarea')) return;
+      // These keys drive the board here, so they must not also scroll the page.
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) e.preventDefault();
       if (e.key === 'ArrowLeft') setPly((p) => Math.max(0, p - 1));
       if (e.key === 'ArrowRight') setPly((p) => Math.min(fens.length - 1, p + 1));
       if (e.key === 'Home') setPly(0);
@@ -199,21 +201,25 @@ export default function Review() {
           <Board id={`review-${gameId}`} fen={fens[ply]} orientation={orientation} lastMove={move ? { from: move.uci.slice(0, 2), to: move.uci.slice(2, 4) } : null} arrows={arrows} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-1" role="toolbar" aria-label="Move navigation">
-        <Button variant="ghost" size="sm" onClick={() => setPly(0)} aria-label="First move" title="Start (Home)"><ChevronFirst size={16} /></Button>
-        <Button variant="ghost" size="sm" onClick={() => nextBad(-1)} disabled={!badPlies.some((x) => x < ply)} aria-label="Previous mistake" title="Previous mistake (p)"><SkipBack size={14} /></Button>
-        <Button variant="ghost" size="sm" onClick={() => setPly((p) => Math.max(0, p - 1))} aria-label="Previous move" title="Previous (←)"><ChevronLeft size={16} /></Button>
-        <span className="w-24 text-center text-sm tabular text-muted" aria-live="polite">
-          {ply} / {fens.length - 1}
-          {ev && <span className="block text-[11px] text-accent">{formatEvalCp(ev)}</span>}
-        </span>
-        <Button variant="ghost" size="sm" onClick={() => setPly((p) => Math.min(fens.length - 1, p + 1))} aria-label="Next move" title="Next (→)"><ChevronRight size={16} /></Button>
-        <Button variant="ghost" size="sm" onClick={() => nextBad(1)} disabled={!badPlies.some((x) => x > ply)} aria-label="Next mistake" title="Next mistake (n)"><SkipForward size={14} /></Button>
-        <Button variant="ghost" size="sm" onClick={() => setPly(fens.length - 1)} aria-label="Last move" title="End"><ChevronLast size={16} /></Button>
-        <Button variant="outline" size="sm" onClick={() => setFlipped((f) => !f)} aria-label="Flip board" title="Flip (f)"><FlipVertical2 size={14} /></Button>
-        <a href={`${API_URL}/api/v1/games/${gameId}/pgn`} className="inline-flex items-center gap-1 border border-accent/50 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] hover:bg-accent hover:text-ink">
-          <Download size={14} /> PGN
-        </a>
+      <div className="space-y-2">
+        <div role="toolbar" aria-label="Move navigation" className="grid grid-cols-[1fr_1fr_minmax(96px,auto)_1fr_1fr] border border-sage/60 bg-[#0b2226d9]">
+          <NavBtn onClick={() => setPly(0)} disabled={ply === 0} label="First move" title="Start (Home)"><ChevronFirst size={20} /></NavBtn>
+          <NavBtn onClick={() => setPly((p) => Math.max(0, p - 1))} disabled={ply === 0} label="Previous move" title="Previous (←)"><ChevronLeft size={20} /></NavBtn>
+          <span className="flex flex-col items-center justify-center border-r border-sage/40 px-2 text-sm tabular" aria-live="polite">
+            <span>Move {ply} / {fens.length - 1}</span>
+            {ev && <span className="text-[11px] text-accent">{formatEvalCp(ev)}</span>}
+          </span>
+          <NavBtn onClick={() => setPly((p) => Math.min(fens.length - 1, p + 1))} disabled={ply >= fens.length - 1} label="Next move" title="Next (→)"><ChevronRight size={20} /></NavBtn>
+          <NavBtn onClick={() => setPly(fens.length - 1)} disabled={ply >= fens.length - 1} label="Last move" title="End" last><ChevronLast size={20} /></NavBtn>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" className="flex-1" onClick={() => nextBad(-1)} disabled={!badPlies.some((x) => x < ply)} title="Previous mistake (p)"><SkipBack size={14} /> Previous mistake</Button>
+          <Button variant="primary" className="flex-1" onClick={() => nextBad(1)} disabled={!badPlies.some((x) => x > ply)} title="Next mistake (n)">Next mistake <SkipForward size={14} /></Button>
+          <Button variant="outline" onClick={() => setFlipped((f) => !f)} aria-label="Flip board" title="Flip (f)"><FlipVertical2 size={14} /> Flip</Button>
+          <a href={`${API_URL}/api/v1/games/${gameId}/pgn`} className="inline-flex items-center gap-1.5 border border-accent/50 px-4 py-2.5 text-xs uppercase tracking-[0.12em] hover:bg-accent hover:text-ink">
+            <Download size={14} /> PGN
+          </a>
+        </div>
       </div>
       {analysis ? (
         <div className="realm-panel p-2">
@@ -222,7 +228,7 @@ export default function Review() {
       ) : progress !== null ? (
         <div className="realm-panel p-3" role="status">
           <div className="mb-1 flex items-center justify-between text-sm">
-            <span className="flex items-center gap-2"><Cpu size={16} className="text-glow" /> Stockfish analysing every position (depth {DEPTH}, in a Web Worker)</span>
+            <span className="flex items-center gap-2"><Cpu size={16} className="text-glow" /> Viewing alternate futures · Stockfish on every position (depth {DEPTH}, Web Worker)</span>
             <span className="tabular">{progress}%</span>
           </div>
           <div className="h-1.5 overflow-hidden bg-surface-2">
@@ -264,6 +270,7 @@ export default function Review() {
           coached={analysis.coached}
           summary={analysis.summary?.[myColor ?? 'w']}
           onJump={setPly}
+          onFirstMistake={badPlies.length ? () => setPly(badPlies[0]) : null}
         />
       )}
       {!me && (
@@ -275,4 +282,17 @@ export default function Review() {
   );
 
   return <ArenaLayout info={info} board={board} panel={panel} />;
+}
+
+function NavBtn({ children, label, last, ...props }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      {...props}
+      className={`flex h-11 cursor-pointer items-center justify-center text-accent transition-colors hover:bg-accent hover:text-ink disabled:cursor-default disabled:text-sage/50 disabled:hover:bg-transparent ${last ? '' : 'border-r border-sage/40'}`}
+    >
+      {children}
+    </button>
+  );
 }
