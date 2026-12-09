@@ -1,9 +1,9 @@
 export default function Card({ title, action, children, className = '' }) {
   return (
-    <section className={`rounded-lg border border-line/60 bg-surface p-4 ${className}`}>
+    <section className={`realm-panel border-l-accent/50 p-4 sm:p-5 ${className}`}>
       {(title || action) && (
         <header className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="font-semibold">{title}</h2>}
+          {title && <h2 className="font-display text-xl tracking-tight">{title}</h2>}
           {action}
         </header>
       )}
