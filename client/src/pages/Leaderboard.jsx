@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Card from '@/components/ui/Card';
+import SceneHeader from '@/components/realm/SceneHeader';
 import Segmented from '@/components/ui/Segmented';
 import Spinner from '@/components/ui/Spinner';
 import Button from '@/components/ui/Button';
@@ -17,30 +17,47 @@ export default function Leaderboard() {
   }, [cat, page]);
 
   return (
-    <Card title="Leaderboard" action={<div className="w-64"><Segmented label="Category" value={cat} onChange={(c) => { setCat(c); setPage(1); }} options={['bullet', 'blitz', 'rapid'].map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))} /></div>}>
-      {!data ? <Spinner /> : (
+    <div className="mx-auto max-w-[820px] p-[clamp(14px,3vw,36px)]" style={{ background: '#102526a8', backdropFilter: 'blur(3px)' }}>
+      <SceneHeader caption="The Ascent · Monuments of glory" kicker="Leaderboard" title="Hall of Legends" />
+      <div className="mb-4 max-w-sm">
+        <Segmented label="Rating category" value={cat} onChange={(c) => { setCat(c); setPage(1); }} options={['bullet', 'blitz', 'rapid'].map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))} />
+      </div>
+      {!data ? (
+        <Spinner />
+      ) : (
         <>
-          <table className="w-full text-sm">
-            <thead className="text-left text-muted"><tr><th className="py-2 font-normal">#</th><th className="font-normal">Player</th><th className="font-normal">Rating</th><th className="font-normal">Games</th><th className="font-normal">W / L / D</th></tr></thead>
-            <tbody className="divide-y divide-line/50">
+          <table className="w-full border-separate border-spacing-y-1 text-sm">
+            <thead className="text-left text-[10px] uppercase tracking-[0.25em] text-muted">
+              <tr>
+                <th className="px-3 py-2 font-normal">Rank</th>
+                <th className="font-normal">Player</th>
+                <th className="font-normal">Rating</th>
+                <th className="hidden font-normal sm:table-cell">Games</th>
+                <th className="hidden pr-3 font-normal sm:table-cell">W / L / D</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.length === 0 && (
+                <tr><td colSpan={5} className="px-3 py-6 text-muted">No rated {cat} games yet. Be the first legend.</td></tr>
+              )}
               {data.items.map((r) => (
-                <tr key={r.username}>
-                  <td className="py-2 tabular text-muted">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</td>
-                  <td><Link to={`/u/${r.username}`} className="font-semibold hover:underline">{r.username}</Link></td>
-                  <td className="font-bold tabular">{r.rating}</td>
-                  <td className="tabular text-muted">{r.games}</td>
-                  <td className="tabular text-muted">{r.stats.wins} / {r.stats.losses} / {r.stats.draws}</td>
+                <tr key={r.username} className="bg-gradient-to-r from-[#102526dc] to-[#10252655]">
+                  <td className="px-3 py-3 font-display text-lg tabular text-accent">{String(r.rank).padStart(2, '0')}{r.rank <= 3 ? ` ${['♛', '♜', '♝'][r.rank - 1]}` : ''}</td>
+                  <td><Link to={`/u/${r.username}`} className="font-semibold tracking-wide hover:underline">{r.username}</Link></td>
+                  <td className="font-display text-xl tabular">{r.rating}</td>
+                  <td className="hidden tabular text-muted sm:table-cell">{r.games}</td>
+                  <td className="hidden pr-3 tabular text-muted sm:table-cell">{r.stats.wins} / {r.stats.losses} / {r.stats.draws}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="mt-3 flex items-center justify-end gap-2 text-sm">
+          <div className="mt-4 flex items-center justify-end gap-2 text-sm">
             <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</Button>
             <span className="text-muted">Page {data.page} of {data.totalPages}</span>
             <Button size="sm" variant="ghost" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>Next</Button>
           </div>
         </>
       )}
-    </Card>
+    </div>
   );
 }
