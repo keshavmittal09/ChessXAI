@@ -145,6 +145,11 @@ export const sounds = {
   },
   /** The duel intro: a low gong. */
   duel: () => bell(98, 2.6, 0.14),
+  /** Checkmate: the king crumbles to ash. */
+  dust: () => {
+    whoosh(2400, 5200, 2.4, 0.07);
+    whoosh(600, 1400, 1.8, 0.05);
+  },
   /** Modal / panel opening. */
   open: () => tone(660, 0.18, 'sine', 0.04, 0, 990),
 
