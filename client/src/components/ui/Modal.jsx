@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
+import { sounds } from '@/lib/sounds';
 
 export default function Modal({ open, onClose, title, children }) {
+  useEffect(() => {
+    if (open) sounds.open();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const h = (e) => e.key === 'Escape' && onClose?.();
