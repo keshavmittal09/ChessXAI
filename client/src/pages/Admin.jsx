@@ -30,7 +30,7 @@ export default function Admin() {
 
   return (
     <div className="space-y-4">
-      <SceneHeader caption="The Citadel · Keepers of order" kicker="Admin" title="Command Centre" className="!mb-0" />
+      <SceneHeader caption="The Citadel · Keepers of order" kicker="Admin · Level 7 clearance" title="Command Centre" className="!mb-0" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map(([k, v]) => (
           <Card key={k}><p className="text-[10px] uppercase tracking-[0.2em] text-muted">{k}</p><p className="font-display text-4xl text-accent tabular">{v}</p></Card>

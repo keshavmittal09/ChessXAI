@@ -93,7 +93,7 @@ function ServerWakeNotice() {
   useEffect(() => {
     let id = null;
     const timer = setTimeout(() => {
-      id = toast.loading('Waking up the game server… (free hosting sleeps when idle, this takes up to a minute)');
+      id = toast.loading('Bringing the game server back from the Quantum Realm… (free hosting sleeps when idle, this takes up to a minute)');
     }, 2500);
     const ping = async (tries = 0) => {
       try {
