@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download } from 'lucide-react';
 import Card from '@/components/ui/Card';
+import SixStones from '@/components/realm/SixStones';
 import SceneHeader from '@/components/realm/SceneHeader';
 import { useAuth } from '@/store/auth';
 import Segmented from '@/components/ui/Segmented';
@@ -72,6 +73,8 @@ export default function Profile() {
           <p className="text-xs text-muted">{u.stats.vsAI.wins}W {u.stats.vsAI.losses}L {u.stats.vsAI.draws}D</p>
         </Card>
       </div>
+
+      <SixStones stones={data.stones} mine={mine} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <Card title="Rating history" action={<div className="w-64"><Segmented label="Category" value={cat} onChange={setCat} options={CATS.map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))} /></div>}>
