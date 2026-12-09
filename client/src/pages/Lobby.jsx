@@ -50,9 +50,11 @@ export default function Lobby() {
       <SceneHeader caption="The Crossing · Gates of rivalry" kicker="Enter / Lobby" title="The Battlefield" className="!mb-3" />
       <p className="mb-4 text-[#d0e1db]">Choose your time control and enter the battlefield.</p>
 
-      <div className="mb-3 max-w-xs">
-        <Segmented label="Rated or casual" value={rated} onChange={setRated} options={[{ value: true, label: 'Rated' }, { value: false, label: 'Casual' }]} />
-      </div>
+      <p className="realm-caption mb-2">Mode</p>
+      <Segmented label="Rated or casual" value={rated} onChange={setRated} options={[{ value: true, label: 'Rated' }, { value: false, label: 'Casual' }]} />
+      <p className="mt-2 text-xs text-muted">{rated ? 'Rated games move your Elo in that time category.' : 'Casual games never change your rating.'}</p>
+
+      <p className="realm-caption mb-2 mt-5">Quick pairing</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {POOLS.map((pool) => {
           const { tc, name, icon: Icon } = pool;
@@ -61,12 +63,13 @@ export default function Lobby() {
             <button
               key={tc}
               onClick={() => (searching ? socket.emit('queue:leave') : join(tc))}
-              className={`flex cursor-pointer flex-col items-center gap-1 border p-4 transition-colors ${searching ? 'border-glow bg-[#24483f] shadow-[0_0_24px_#8ef2c333]' : 'border-sage/60 hover:border-accent hover:bg-[#24483f]/60'}`}
+              className={`group flex cursor-pointer flex-col items-center gap-1.5 border px-3 py-4 transition-[border-color,background,transform] duration-200 ${searching ? 'border-transparent bg-[linear-gradient(110deg,#9ad3b9,#e0f4df)] text-ink shadow-[0_0_28px_#8ef2c344]' : 'border-sage/60 bg-[#0b2226aa] hover:-translate-y-0.5 hover:border-accent hover:bg-[#b9d8ce14]'}`}
               aria-pressed={searching}
+              aria-label={searching ? `Cancel ${tc} search` : `Play ${rated ? 'rated' : 'casual'} ${name.toLowerCase()} ${tc}`}
             >
-              <Icon className="text-accent" size={18} />
+              <Icon className={searching ? 'text-ink' : 'text-glow'} size={18} />
               <span className="font-display text-3xl tabular">{tc}</span>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-muted">{searching ? 'Searching… cancel' : name}</span>
+              <span className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${searching ? 'text-ink' : 'text-accent'}`}>{searching ? 'Searching · cancel' : name}</span>
             </button>
           );
         })}

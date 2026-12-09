@@ -141,12 +141,16 @@ input[type='range'] {
   }
   .realm-chip:hover {
     border-color: var(--color-accent);
+    background: #b9d8ce14;
   }
+  /* Selected must be obvious at a glance: the same mint fill as the primary button. */
   .realm-chip[aria-checked='true'],
   .realm-chip[aria-pressed='true'],
   .realm-chip:has(input:checked) {
-    background: #24483f;
-    border-color: var(--color-accent);
+    background: linear-gradient(110deg, #9ad3b9, #e0f4df);
+    border-color: transparent;
+    color: var(--color-ink);
+    font-weight: 600;
   }
   .realm-input {
     width: 100%;
