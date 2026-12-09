@@ -63,10 +63,11 @@ export default function Lobby() {
             <button
               key={tc}
               onClick={() => (searching ? socket.emit('queue:leave') : join(tc))}
-              className={`group flex cursor-pointer flex-col items-center gap-1.5 border px-3 py-4 transition-[border-color,background,transform] duration-200 ${searching ? 'border-transparent bg-[linear-gradient(110deg,#9ad3b9,#e0f4df)] text-ink shadow-[0_0_28px_#8ef2c344]' : 'border-sage/60 bg-[#0b2226aa] hover:-translate-y-0.5 hover:border-accent hover:bg-[#b9d8ce14]'}`}
+              className={`group relative flex cursor-pointer flex-col items-center gap-1.5 border px-3 py-4 transition-[border-color,background,transform] duration-200 ${searching ? 'border-transparent bg-[linear-gradient(110deg,#9ad3b9,#e0f4df)] text-ink shadow-[0_0_28px_#8ef2c344]' : 'border-sage/60 bg-[#0b2226aa] hover:-translate-y-0.5 hover:border-accent hover:bg-[#b9d8ce14]'}`}
               aria-pressed={searching}
               aria-label={searching ? `Cancel ${tc} search` : `Play ${rated ? 'rated' : 'casual'} ${name.toLowerCase()} ${tc}`}
             >
+              {searching && <span aria-hidden className="portal-ring" />}
               <Icon className={searching ? 'text-ink' : 'text-glow'} size={18} />
               <span className="font-display text-3xl tabular">{tc}</span>
               <span className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${searching ? 'text-ink' : 'text-accent'}`}>{searching ? 'Searching · cancel' : name}</span>
@@ -77,8 +78,8 @@ export default function Lobby() {
       {queue && (
         <div className="realm-line mt-3 !border !border-glow/30 text-sm" aria-live="polite">
           <span className="flex items-center gap-2">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-glow" />
-            Searching for a {queue.rated ? 'rated' : 'casual'} {queue.timeControl} rival within ±{queue.band} Elo · {formatClock(queue.waitedMs)}
+            <span aria-hidden className="portal-dot" />
+            Opening a portal to a {queue.rated ? 'rated' : 'casual'} {queue.timeControl} rival within ±{queue.band} Elo · {formatClock(queue.waitedMs)}
           </span>
           {queue.suggestAI && (
             <Button size="sm" onClick={() => { socket.emit('queue:leave'); navigate('/ai'); }}>
