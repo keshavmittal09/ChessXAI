@@ -15,6 +15,8 @@ const analysisSchema = new mongoose.Schema(
     lossPawns: [Number],
     moveAccuracy: [Number],
     accuracy: { w: Number, b: Number },
+    // Bumped when the accuracy/classification algorithm changes; older docs are recomputed on read.
+    algo: { type: Number, default: 1 },
     explanations: { type: Map, of: String, default: {} },
     summary: { type: Object },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
