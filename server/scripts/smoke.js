@@ -43,8 +43,9 @@ async function main() {
   const a = await connect(riya.token);
   const b = await connect(kabir.token);
 
-  const mA = once(a, 'match:found');
-  const mB = once(b, 'match:found');
+  // Seeded ratings drift as you play; allow time for the ±100 band to widen (+50 per 10 s).
+  const mA = once(a, 'match:found', () => true, 70_000);
+  const mB = once(b, 'match:found', () => true, 70_000);
   a.emit('queue:join', { timeControl: '3+2', rated: true });
   b.emit('queue:join', { timeControl: '3+2', rated: true });
   const [fa, fb] = await Promise.all([mA, mB]);
