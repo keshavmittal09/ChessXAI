@@ -69,6 +69,7 @@ function Setup({ onCreated, initialLevel }) {
             <span className="text-sm text-muted">{meta.label} · ~{meta.approx} Elo</span>
           </div>
           <input aria-label="Oracle strength" type="range" min={1} max={8} value={level} onChange={(e) => setLevel(Number(e.target.value))} className="mt-3 w-full" />
+          {meta.quote && <p className="realm-arrive mt-2 font-display text-base italic text-[#ffb27a] [text-shadow:0_0_14px_#ff7a2f66]">“{meta.quote}”</p>}
         </fieldset>
         <fieldset>
           <legend className="mb-2 text-xs tracking-[0.2em] text-accent">TIME CONTROL</legend>

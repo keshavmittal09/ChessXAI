@@ -8,5 +8,5 @@ export const AI_LEVELS = [
   { level: 5, title: 'The Warden', label: 'Strong club', skill: 11, depth: 8, movetime: 400, randomness: 0, approx: 1600 },
   { level: 6, title: 'The Conqueror', label: 'Expert', skill: 14, depth: 10, movetime: 600, randomness: 0, approx: 1900 },
   { level: 7, title: 'The Grandmaster', label: 'Master', skill: 17, depth: 12, movetime: 800, randomness: 0, approx: 2200 },
-  { level: 8, title: 'The Inevitable', label: 'Maximum', skill: 20, depth: 16, movetime: 1200, randomness: 0, approx: 2700 },
+  { level: 8, title: 'The Inevitable', label: 'Maximum', skill: 20, depth: 16, movetime: 1200, randomness: 0, approx: 2700, quote: 'Doomsday has come.' },
 ];
