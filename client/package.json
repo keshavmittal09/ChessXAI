@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "postinstall": "node scripts/copy-stockfish.js",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
@@ -18,8 +19,10 @@
     "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
     "socket.io-client": "^4.8.4",
     "sonner": "^2.0.8",
+    "stockfish": "^19.0.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
