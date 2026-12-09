@@ -168,7 +168,7 @@ export default function App() {
           <Route path="/puzzles" element={<RequireAuth><Puzzles /></RequireAuth>} />
           <Route path="/challenge/:token" element={<Challenge />} />
           <Route path="/admin" element={<RequireAuth role="ADMIN"><Admin /></RequireAuth>} />
-          <Route path="*" element={<p className="p-10 text-center text-muted">This path leads nowhere. <Link to="/play" className="text-glow underline">Return to the Battlefield</Link></p>} />
+          <Route path="*" element={<p className="p-10 text-center text-muted"><i className="mb-2 block font-display text-xl text-glow/90">“Reality is often disappointing.”</i>This path leads nowhere. <Link to="/play" className="text-glow underline">Return to the Battlefield</Link></p>} />
         </Route>
       </Routes>
       </Suspense>

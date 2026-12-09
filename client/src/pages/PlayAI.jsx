@@ -279,7 +279,7 @@ function AiGame({ gameId, onNew }) {
       <p className="text-sm text-muted">
         <b className="font-display text-lg text-text">{level.title}</b> · level {game.aiLevel} · ~{level.approx} Elo
       </p>
-      {thinking && <p className="animate-pulse text-sm text-glow">The Oracle is thinking… (Web Worker, the board stays responsive)</p>}
+      {thinking && <p className="animate-pulse text-sm text-glow">The Oracle is viewing 14,000,605 futures… (Stockfish in a Web Worker, the board stays responsive)</p>}
       {over && (
         <div className="realm-panel space-y-2 p-3">
           <p className="font-display text-3xl">{over.status === 'ABORTED' ? 'Game aborted' : resultHeadline(over.result, humanColor)}</p>

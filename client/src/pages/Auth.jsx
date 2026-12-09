@@ -110,7 +110,7 @@ export default function Auth({ mode }) {
             <br />
             <i className="text-[#a8ddc6]">is your move.</i>
           </div>
-          <p className="hidden text-[#d0e1db] md:block">Every legend begins with a single move.</p>
+          <p className="hidden font-display italic text-[#d0e1db] md:block">“Dread it. Run from it. Destiny arrives all the same.”</p>
         </div>
       </div>
 
