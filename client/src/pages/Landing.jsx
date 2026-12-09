@@ -6,6 +6,9 @@ import { useAuth } from '@/store/auth';
 import { useQueue } from '@/store/queue';
 import { AI_LEVELS } from '@/lib/aiLevels';
 import { post } from '@/lib/api';
+import { sounds } from '@/lib/sounds';
+import { useSettings } from '@/store/settings';
+import { Volume2, VolumeX } from 'lucide-react';
 
 const CHAPTERS = ['The Arrival', 'The Crossing', 'The Oracle', 'The Ascent'];
 
@@ -21,6 +24,8 @@ export default function Landing() {
   const levelRef = useRef(4);
   const barRef = useRef(null);
   const sections = useRef([]);
+  const sound = useSettings((s) => s.sound);
+  const toggle = useSettings((s) => s.toggle);
 
   useEffect(() => {
     levelRef.current = level;
@@ -33,6 +38,7 @@ export default function Landing() {
   const zoneRef = useRef(false);
   const onOracle = useCallback((z) => {
     if (zoneRef.current && !z) setAwakened(false);
+    if (!zoneRef.current && z) sounds.rise();
     zoneRef.current = z;
   }, []);
 
@@ -42,6 +48,30 @@ export default function Landing() {
     addEventListener('scroll', onScroll, { passive: true });
     return () => removeEventListener('scroll', onScroll);
   }, []);
+
+  // A breath of air between chapters (skipped on first paint).
+  const lastChapter = useRef(chapter);
+  useEffect(() => {
+    if (lastChapter.current !== chapter) sounds.travel();
+    lastChapter.current = chapter;
+  }, [chapter]);
+
+  // Quiet wind under the journey once audio is allowed (first click / key press).
+  useEffect(() => {
+    if (!sound) return;
+    let stop = sounds.ambience();
+    const start = () => {
+      stop();
+      stop = sounds.ambience();
+    };
+    addEventListener('pointerdown', start, { once: true });
+    addEventListener('keydown', start, { once: true });
+    return () => {
+      removeEventListener('pointerdown', start);
+      removeEventListener('keydown', start);
+      stop();
+    };
+  }, [sound]);
 
   const travel = (i) => sections.current[i]?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   const enter = (to) => navigate(user ? to : '/login', user ? undefined : { state: { from: to } });
@@ -55,11 +85,11 @@ export default function Landing() {
 
   return (
     <div className="relative text-text">
-      <JourneyCanvas levelRef={levelRef} onProgress={onProgress} oracleActive={onOracle} />
+      <JourneyCanvas levelRef={levelRef} onProgress={onProgress} oracleActive={onOracle} onImpact={sounds.impact} />
       <div ref={barRef} className="fixed left-0 top-0 z-50 h-[3px] bg-accent" style={{ width: 0 }} />
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[2]" style={{ boxShadow: 'inset 0 0 100px 20px #101d2455' }} />
 
-      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-accent/10 px-[4vw] py-5 text-xs tracking-[0.2em]" style={{ background: 'linear-gradient(#101d24aa, transparent)' }}>
+      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-accent/10 px-[4vw] py-5 text-xs tracking-[0.2em] backdrop-blur-md" style={{ background: 'linear-gradient(#0b1d22f0, #0b1d22c8)' }}>
         <Link to="/" className="flex items-center gap-2 text-sm font-bold tracking-[0.45em] sm:text-base"><PieceIcon code="wN" className="h-6 w-6" /> ENDGAME</Link>
         <nav className="flex items-center gap-2" aria-label="Account">
           {user ? (
@@ -71,6 +101,9 @@ export default function Landing() {
           ) : (
             <Link to="/login" className="realm-btn !px-3 !py-2.5 sm:!px-5">Login / Join</Link>
           )}
+          <button onClick={() => toggle('sound')} className="realm-btn !px-3 !py-2.5" aria-label={sound ? 'Mute sound' : 'Turn sound on'} title={sound ? 'Mute sound' : 'Turn sound on'}>
+            {sound ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
           <button onClick={() => document.documentElement.requestFullscreen?.()} className="realm-btn hidden !px-3 !py-2.5 sm:inline-flex">Fullscreen</button>
         </nav>
       </header>
@@ -107,7 +140,7 @@ export default function Landing() {
 
       <Chapter refFn={(el) => (sections.current[2] = el)} kicker="03 / The Oracle" title={<>Challenge<br />intelligence.</>}>
         <p>Eight levels of AI powered by Stockfish, running right in your browser. A new challenge at every turn.</p>
-        <button className="realm-btn" onClick={() => setAwakened(true)}>Awaken the Oracle</button>
+        <button className="realm-btn" onClick={() => { setAwakened(true); sounds.awaken(); }}>Awaken the Oracle</button>
       </Chapter>
 
       <Chapter refFn={(el) => (sections.current[3] = el)} kicker="04 / The Ascent" title={<>Every move<br />has meaning.</>} right>
@@ -146,10 +179,10 @@ export default function Landing() {
 
 function Chapter({ refFn, kicker, title, children, right, hero }) {
   return (
-    <section ref={refFn} className={`pointer-events-none flex h-[140vh] items-center p-[7vw] sm:p-[8vw] ${right ? 'justify-end' : ''}`}>
-      <article className="pointer-events-auto sticky top-[22vh] max-w-[650px] space-y-5 [&_p]:max-w-[380px] [&_p]:leading-relaxed [&_p]:text-[#d0e1db] [&_p]:[text-shadow:0_2px_8px_#071b1a]">
+    <section ref={refFn} className={`pointer-events-none flex h-[140vh] items-start px-[7vw] pt-[max(110px,18vh)] sm:px-[8vw] ${right ? 'justify-end' : ''}`}>
+      <article className="pointer-events-auto sticky top-[max(110px,18vh)] max-w-[650px] space-y-5 [&_p]:max-w-[380px] [&_p]:leading-relaxed [&_p]:text-[#d0e1db] [&_p]:[text-shadow:0_2px_8px_#071b1a]">
         <small className="realm-kicker">{kicker}</small>
-        {hero ? <h1 className="realm-title text-[clamp(60px,12vw,170px)] !leading-[0.85] tracking-[-0.06em]">{title}</h1> : <h2 className="realm-title text-[clamp(48px,8vw,110px)]">{title}</h2>}
+        {hero ? <h1 className="realm-title text-[clamp(52px,min(11vw,15vh),160px)] !leading-[0.85] tracking-[-0.06em]">{title}</h1> : <h2 className="realm-title text-[clamp(44px,min(8vw,12vh),110px)]">{title}</h2>}
         {children}
       </article>
     </section>
