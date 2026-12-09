@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { drawPiece } from '@/lib/pieceArt';
 
 // Scene themes: [moon x (0..1), sky mid colour, pillar count, left statue is a knight]
 export const SCENES = {
@@ -37,30 +38,19 @@ function statue(g, x, y, s, knight) {
   ellipse(0, 0, 78, 18);
   g.fillRect(-70, -25, 140, 24);
   ellipse(0, -25, 70, 14);
-  g.beginPath();
-  g.moveTo(-55, -32);
-  g.bezierCurveTo(-15, -100, -22, -150, -38, -190);
-  if (knight) {
-    g.lineTo(-65, -205);
-    g.lineTo(-85, -235);
-    g.lineTo(-48, -258);
-    g.lineTo(-28, -305);
-    g.lineTo(-10, -273);
-    g.bezierCurveTo(65, -265, 75, -140, 44, -35);
-  } else {
-    for (const [px, py] of [[-50, -220], [-28, -242], [-30, -270], [-9, -270], [-9, -298], [9, -298], [9, -270], [30, -270], [30, -242], [50, -220]]) g.lineTo(px, py);
-    g.bezierCurveTo(20, -150, 15, -90, 55, -32);
-  }
-  g.closePath();
-  g.fill();
-  g.stroke();
-  ellipse(0, -38, 58, 12);
-  if (knight) {
-    g.fillStyle = '#d6ffce';
-    g.shadowColor = '#8effc1';
-    g.shadowBlur = 15;
-    ellipse(-35, -246, 6, 3);
-  }
+  // The piece itself: the same Merida silhouette as the board, cast in moonlit stone.
+  g.save();
+  g.translate(0, -36);
+  drawPiece(g, knight ? 'n' : 'k', 270, (pg) => {
+    const m = pg.createLinearGradient(4, 0, 46, 0);
+    m.addColorStop(0, '#183e3b');
+    m.addColorStop(0.3, '#81b8a6');
+    m.addColorStop(0.5, '#c8e6d4');
+    m.addColorStop(0.72, '#477c70');
+    m.addColorStop(1, '#142e30');
+    return m;
+  }, { shine: 'rgba(214,255,234,0.28)', stroke: '#a8d7c466' });
+  g.restore();
   g.restore();
 }
 
