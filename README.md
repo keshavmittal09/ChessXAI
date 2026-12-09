@@ -16,8 +16,8 @@ the mistakes in plain language.
 
 ## Live Links
 
-- Frontend: _to be added after deployment (Vercel)_
-- Backend: _to be added after deployment (Render)_
+- Frontend: https://endgamechessxai.vercel.app
+- Backend: https://endgame-api-y799.onrender.com/api/v1/health (free tier, first request can take ~50 s to wake)
 - Demo video: _to be added_
 
 ## Tech Stack
