@@ -1,4 +1,4 @@
-# EndGame: Online Chess Arena (AI Based), PS 02 | Team EndGame
+# EndGame: Online Chess Arena (AI Based), PS 02 | Team CHESSXAI
 
 Real-time rated chess with server-refereed clocks, Elo ratings and matchmaking, Stockfish AI opponents
 running in a Web Worker, and a Game Review where an engine scores every move and an AI coach explains
