@@ -21,7 +21,7 @@ export const env = {
     .map((s) => s.trim())
     .filter(Boolean),
   aiApiKey: process.env.AI_API_KEY ?? '',
-  aiModel: process.env.AI_MODEL ?? 'gemini-2.5-flash',
+  aiModel: process.env.AI_MODEL ?? 'gemini-3.5-flash-lite',
   eloK: Number(process.env.ELO_K ?? 32),
   abortWindowMs: Number(process.env.ABORT_WINDOW_MS ?? 20000),
   disconnectClaimMs: Number(process.env.DISCONNECT_CLAIM_MS ?? 60000),
