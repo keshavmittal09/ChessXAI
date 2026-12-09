@@ -35,6 +35,16 @@ export function unlockAudio() {
   }
 }
 
+/** Runs fn once audio is actually running (the first gesture resumes it asynchronously). */
+export function afterUnlock(fn) {
+  try {
+    audio();
+    if (ctx) ctx.resume().then(fn, () => {});
+  } catch {
+    /* ignore */
+  }
+}
+
 function tone(freq, dur = 0.08, type = 'sine', gain = 0.08, delay = 0, slideTo = null) {
   const a = audio();
   if (!a) return;
@@ -149,6 +159,30 @@ export const sounds = {
   dust: () => {
     whoosh(2400, 5200, 2.4, 0.07);
     whoosh(600, 1400, 1.8, 0.05);
+  },
+  /** One of the six stones igniting in the opening (rises a step with each stone). */
+  stone: (i) => {
+    const f = [261.6, 293.7, 329.6, 392, 440, 523.3][i % 6];
+    tone(f, 1.1, 'sine', 0.05);
+    tone(f * 2, 0.6, 'sine', 0.018, 0.02);
+  },
+  /** The snap: a dry click, a low hit, then the world blowing away. */
+  snap: () => {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    const src = noise(a);
+    const f = a.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 2500;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.6, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    src.connect(f).connect(g).connect(master);
+    src.start(t);
+    src.stop(t + 0.08);
+    tone(60, 1.4, 'sine', 0.25, 0.03, 32);
+    whoosh(1800, 5200, 2.8, 0.09);
   },
   /** Modal / panel opening. */
   open: () => tone(660, 0.18, 'sine', 0.04, 0, 990),
