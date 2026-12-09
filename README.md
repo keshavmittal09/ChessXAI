@@ -136,7 +136,7 @@ Requires **Node.js 20+**. No MongoDB install needed: `npm run db` starts a local
 (transactions need a replica set) and downloads `mongod` on first run. Or point `MONGO_URI` to Atlas.
 
 ```bash
-git clone https://github.com/keshavmittal09/EndGame.git && cd EndGame
+git clone https://github.com/keshavmittal09/ChessXAI.git && cd ChessXAI
 
 # 1. Backend
 cd server && npm install && cp .env.example .env      # defaults work locally

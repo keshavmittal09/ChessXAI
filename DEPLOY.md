@@ -31,7 +31,7 @@ This creates the demo accounts shown on the login page, plus finished games and 
 
 ## 3. Render (API)
 
-1. <https://render.com> → **New → Blueprint** → pick the `EndGame` GitHub repo. `render.yaml` sets up everything else.
+1. <https://render.com> → **New → Blueprint** → pick the `ChessXAI` GitHub repo. `render.yaml` sets up everything else.
 2. When it asks for the unset variables, enter:
    - `MONGO_URI`: the Atlas string from step 1.
    - `CLIENT_URL`: put `http://localhost:5173` for now. You will replace it in step 5.
