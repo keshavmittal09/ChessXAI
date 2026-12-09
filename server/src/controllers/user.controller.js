@@ -15,7 +15,38 @@ export async function profile(req, res) {
   const history = await RatingHistory.find({ userId: user._id }).sort({ at: 1 }).select('category rating at gameId -_id');
   const byCat = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
   history.forEach((h) => byCat[h.category].push({ rating: h.rating, at: h.at, gameId: h.gameId }));
-  ok(res, { user: { ...user.toPublic(), isBanned: user.isBanned }, ratingHistory: byCat });
+  ok(res, { user: { ...user.toPublic(), isBanned: user.isBanned }, ratingHistory: byCat, stones: await stonesFor(user) });
+}
+
+/** The Six Stones: profile achievements, each earned by a real feat on the board. */
+export async function stonesFor(user) {
+  const games = await Game.find({ $or: [{ white: user._id }, { black: user._id }], status: 'FINISHED' })
+    .select('white black result endReason mode aiLevel timeControl.category')
+    .lean();
+  let wins = 0;
+  let mate = false;
+  let onTime = false;
+  let oracle = false;
+  const cats = new Set();
+  for (const g of games) {
+    if (g.timeControl?.category) cats.add(g.timeControl.category);
+    const color = String(g.white) === String(user._id) ? 'w' : 'b';
+    const won = (g.result === '1-0' && color === 'w') || (g.result === '0-1' && color === 'b');
+    if (!won) continue;
+    wins++;
+    if (g.endReason === 'CHECKMATE') mate = true;
+    if (g.endReason === 'TIMEOUT') onTime = true;
+    if (g.mode === 'AI' && g.aiLevel >= 6) oracle = true;
+  }
+  const best = Math.max(...CATEGORIES.map((c) => user.ratings?.[c] ?? 0));
+  return {
+    space: CATEGORIES.every((c) => cats.has(c)),
+    reality: mate,
+    power: wins >= 10,
+    time: onTime,
+    mind: best >= 1400,
+    soul: oracle,
+  };
 }
 
 export function gameListItem(g, viewpointId) {
