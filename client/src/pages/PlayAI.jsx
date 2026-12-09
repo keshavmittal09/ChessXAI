@@ -18,6 +18,7 @@ import { useAuth } from '@/store/auth';
 import { get, post } from '@/lib/api';
 import { capturedLabel } from '@/lib/material';
 import { AI_LEVELS } from '@/lib/aiLevels';
+import { StonePips } from '@/components/realm/SixStones';
 import { playForSan, sounds } from '@/lib/sounds';
 import { REASON_TEXT, resultHeadline } from '@/lib/format';
 
@@ -69,6 +70,7 @@ function Setup({ onCreated, initialLevel }) {
             <span className="text-sm text-muted">{meta.label} · ~{meta.approx} Elo</span>
           </div>
           <input aria-label="Oracle strength" type="range" min={1} max={8} value={level} onChange={(e) => setLevel(Number(e.target.value))} className="mt-3 w-full" />
+          <StonePips level={level} className="mt-3" />
           {meta.quote && <p className="realm-arrive mt-2 font-display text-base italic text-[#ffb27a] [text-shadow:0_0_14px_#ff7a2f66]">“{meta.quote}”</p>}
         </fieldset>
         <fieldset>

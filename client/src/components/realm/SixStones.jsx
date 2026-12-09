@@ -58,3 +58,19 @@ export default function SixStones({ stones, mine }) {
     </section>
   );
 }
+
+/** Oracle strength shown as stones: more of the six light up as the level rises (all six at the top). */
+export function StonePips({ level, max = 8, className = '' }) {
+  const lit = Math.min(6, Math.ceil((level * 6) / max));
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${className}`} aria-label={`${lit} of 6 stones`} title={`${lit} of 6 stones`}>
+      {STONES.map((s, i) => (
+        <span
+          key={s.key}
+          className={`h-2.5 w-2.5 rotate-45 transition-[background,box-shadow,opacity] duration-300 ${i < lit ? '' : 'opacity-30'} ${i < lit && level === max ? 'animate-pulse' : ''}`}
+          style={i < lit ? { background: s.color, boxShadow: `0 0 8px ${s.color}` } : { border: '1px solid #4a6b64' }}
+        />
+      ))}
+    </span>
+  );
+}
