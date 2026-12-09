@@ -10,7 +10,7 @@ export default function EvalBar({ ev, orientation = 'white' }) {
   const whiteOnBottom = orientation === 'white';
   return (
     <div
-      className="relative w-5 shrink-0 overflow-hidden rounded bg-[#2b2925] sm:w-6"
+      className="relative w-5 shrink-0 overflow-hidden rounded bg-[#0b2428] border border-line sm:w-6"
       role="meter"
       aria-label={`Evaluation ${formatEvalCp(ev)}`}
       aria-valuenow={Math.round(pct)}
