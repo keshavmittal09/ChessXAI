@@ -11,10 +11,18 @@ function audio() {
   try {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // Loud but safe: boost into a compressor that catches the peaks, then a little makeup gain.
       const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 10;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.2;
+      const out = ctx.createGain();
+      out.gain.value = 1.4;
       master = ctx.createGain();
-      master.gain.value = 0.8;
-      master.connect(comp).connect(ctx.destination);
+      master.gain.value = 2.2;
+      master.connect(comp).connect(out).connect(ctx.destination);
     }
     if (ctx.state !== 'running') {
       ctx.resume().catch(() => {});
@@ -127,11 +135,11 @@ export const sounds = {
 
   // ---- realm / motion sounds ----
   /** Soft tick for buttons and chips. */
-  tap: () => tone(1250, 0.035, 'sine', 0.035),
+  tap: () => tone(1250, 0.035, 'sine', 0.06),
   /** Scroll chapter change on the journey. */
   travel: () => whoosh(260, 1200, 0.8, 0.16),
   /** Route change inside the app. */
-  page: () => whoosh(420, 1600, 0.45, 0.07),
+  page: () => whoosh(420, 1600, 0.45, 0.12),
   /** A stone piece crashing onto the board in the journey. */
   impact: () => {
     const now = performance.now();
