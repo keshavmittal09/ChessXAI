@@ -241,6 +241,7 @@ export default function Game({ spectate = false }) {
       <ArenaLayout info={info} board={board} panel={panel} />
 
       <Modal open={confirmResign} onClose={() => setConfirmResign(false)} title="Resign this game?">
+        <p className="mb-2 font-display italic text-glow/90">“The hardest choices require the strongest wills.”</p>
         <p className="mb-4 text-muted">Your opponent will be awarded the win.</p>
         <div className="flex gap-2">
           <Button
