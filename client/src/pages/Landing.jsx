@@ -3,6 +3,7 @@ import PieceIcon from '@/components/board/PieceIcon';
 import { Link, useNavigate } from 'react-router-dom';
 import JourneyCanvas from '@/components/realm/JourneyCanvas';
 import SnapIntro from '@/components/realm/SnapIntro';
+import { StonePips } from '@/components/realm/SixStones';
 import { useAuth } from '@/store/auth';
 import { useQueue } from '@/store/queue';
 import { AI_LEVELS } from '@/lib/aiLevels';
@@ -163,6 +164,7 @@ export default function Landing() {
             <span className="text-muted">~{rank.approx} Elo</span>
           </label>
           <input id="oracle-level" type="range" min={1} max={8} value={level} onChange={(e) => setLevel(Number(e.target.value))} className="w-full" />
+          <StonePips level={level} className="mt-1" />
           <p className="my-2 text-[13px] text-muted">{rank.quote ? <i className="font-display text-[15px] text-[#ffb27a]">“{rank.quote}”</i> : 'Choose the strength of your opponent.'}</p>
           <div className="flex gap-2">
             <button className="realm-btn realm-btn-primary flex-1" onClick={() => enter(`/ai?level=${level}`)}>Challenge</button>
