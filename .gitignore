@@ -1,0 +1,8 @@
+node_modules/
+.env
+dist/
+coverage/
+server/.mongo-data/
+client/public/stockfish/
+*.log
+.DS_Store

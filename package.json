@@ -1,0 +1,16 @@
+{
+  "name": "endgame-chess-arena",
+  "private": true,
+  "description": "EndGame: Online Chess Arena (AI based), PS 02. MERN + Socket.io + Stockfish WASM.",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "db": "npm --prefix server run db",
+    "seed": "npm --prefix server run seed",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "test": "npm --prefix server test",
+    "smoke": "npm --prefix server run smoke",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "build": "npm --prefix client run build"
+  }
+}
