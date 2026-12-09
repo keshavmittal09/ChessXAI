@@ -32,4 +32,22 @@ describe('accuracy', () => {
     const evals = [{ cp: 0, bestUci: 'a2a3' }, { mate: -2 }];
     expect(analyseEvals(evals, ['f2f3']).classifications[0]).toBe('Blunder');
   });
+
+  it('one blunder among many good moves costs far more than the plain average would', () => {
+    // 10 White moves: 9 keep the eval steady, one drops a rook (+0.3 -> -4.7).
+    const evals = [{ cp: 30 }];
+    const played = [];
+    for (let i = 0; i < 20; i++) {
+      const whiteMove = i % 2 === 0;
+      const blunder = i === 10;
+      const prev = evals.at(-1).cp;
+      evals.push({ cp: blunder ? prev - 500 : prev });
+      played.push(whiteMove ? 'a2a3' : 'a7a6');
+    }
+    const r = analyseEvals(evals, played);
+    const plainMean = r.moveAccuracy.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b, 0) / 10;
+    expect(r.classifications[10]).toBe('Blunder');
+    expect(r.accuracy.w).toBeLessThan(plainMean - 5);
+    expect(r.accuracy.b).toBeGreaterThan(95);
+  });
 });

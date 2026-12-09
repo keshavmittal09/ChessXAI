@@ -37,8 +37,22 @@ function cleanEval(raw, chess) {
   return out;
 }
 
+export const ANALYSIS_ALGO = 2;
+
+/** Returns the cached analysis, upgrading it in place if it was computed by an older algorithm. */
 export async function getAnalysis(gameId) {
-  return Analysis.findOne({ gameId });
+  const a = await Analysis.findOne({ gameId });
+  if (!a || a.algo === ANALYSIS_ALGO) return a;
+  const game = await Game.findById(gameId).select('initialFen moves.uci');
+  if (!game) return a;
+  const computed = analyseEvals(
+    a.evals.map((e) => e.toObject()),
+    game.moves.map((m) => m.uci),
+    new Chess(game.initialFen).turn(),
+  );
+  Object.assign(a, computed, { algo: ANALYSIS_ALGO });
+  await a.save();
+  return a;
 }
 
 export async function saveAnalysis(gameId, userId, { depth, evals }) {
@@ -73,6 +87,7 @@ export async function saveAnalysis(gameId, userId, { depth, evals }) {
       depth: Math.max(1, Math.min(30, Number(depth) || 12)),
       evals: clean,
       ...computed,
+      algo: ANALYSIS_ALGO,
       createdBy: userId,
     });
   } catch (err) {
