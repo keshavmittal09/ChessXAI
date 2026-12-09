@@ -1,0 +1,31 @@
+# Render Blueprint: New > Blueprint > pick this repo. Creates the Socket.io/Express API.
+services:
+  - type: web
+    name: endgame-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false # paste your MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_URL
+        sync: false # your Vercel URL, e.g. https://endgame.vercel.app
+      - key: AI_API_KEY
+        sync: false # optional Gemini key for the AI coach
+      - key: AI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ELO_K
+        value: "32"
+      - key: ABORT_WINDOW_MS
+        value: "20000"
+      - key: DISCONNECT_CLAIM_MS
+        value: "60000"
