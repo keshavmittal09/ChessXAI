@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import PieceIcon from '@/components/board/PieceIcon';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Chess } from 'chess.js';
 import { Flag, FlipVertical2, Lightbulb, RotateCcw } from 'lucide-react';
@@ -83,11 +84,12 @@ function Setup({ onCreated, initialLevel }) {
           <legend className="mb-2 text-xs tracking-[0.2em] text-accent">YOUR SIDE</legend>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Your side">
             {[
-              { v: 'white', l: '♔ White' },
-              { v: 'black', l: '♚ Black' },
+              { v: 'white', l: 'White', icon: 'wK' },
+              { v: 'black', l: 'Black', icon: 'bK' },
               { v: 'random', l: 'Random' },
             ].map((o) => (
               <button key={o.v} type="button" role="radio" aria-checked={colour === o.v} onClick={() => setColour(o.v)} className="realm-chip">
+                {o.icon && <PieceIcon code={o.icon} className="h-5 w-5" />}
                 {o.l}
               </button>
             ))}

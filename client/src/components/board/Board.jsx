@@ -2,9 +2,14 @@ import { useMemo, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
 import PromotionPicker from './PromotionPicker';
+import { PIECE_CODES, pieceSrc } from './PieceIcon';
 
-const LIGHT = '#EEEED2';
-const DARK = '#769656';
+const LIGHT = '#dfe6d8';
+const DARK = '#5e8478';
+// Merida pieces rendered as images: crisp at any size and identical everywhere in the app.
+const PIECES = Object.fromEntries(
+  PIECE_CODES.map((code) => [code, (props) => <img src={pieceSrc(code)} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block', ...props?.svgStyle }} />]),
+);
 
 function kingSquare(chess, color) {
   for (const row of chess.board()) for (const sq of row) if (sq && sq.type === 'k' && sq.color === color) return sq.square;
@@ -80,6 +85,7 @@ export default function Board({ fen, orientation = 'white', movable = null, onMo
           allowDrawingArrows: true,
           arrows,
           squareStyles,
+          pieces: PIECES,
           lightSquareStyle: { backgroundColor: LIGHT },
           darkSquareStyle: { backgroundColor: DARK },
           boardStyle: { overflow: 'hidden' },

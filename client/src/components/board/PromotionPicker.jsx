@@ -1,8 +1,10 @@
+import PieceIcon from './PieceIcon';
+
 const PIECES = [
-  { p: 'q', name: 'Queen', w: '♕', b: '♛' },
-  { p: 'r', name: 'Rook', w: '♖', b: '♜' },
-  { p: 'b', name: 'Bishop', w: '♗', b: '♝' },
-  { p: 'n', name: 'Knight', w: '♘', b: '♞' },
+  { p: 'q', name: 'Queen' },
+  { p: 'r', name: 'Rook' },
+  { p: 'b', name: 'Bishop' },
+  { p: 'n', name: 'Knight' },
 ];
 
 export default function PromotionPicker({ color, onPick, onCancel }) {
@@ -13,11 +15,11 @@ export default function PromotionPicker({ color, onPick, onCancel }) {
           <button
             key={x.p}
             onClick={() => onPick(x.p)}
-            className="flex h-16 w-16 items-center justify-center bg-board-light text-5xl text-ink hover:bg-accent"
+            className="flex h-16 w-16 items-center justify-center bg-board-light p-1.5 hover:bg-accent"
             aria-label={`Promote to ${x.name}`}
             autoFocus={x.p === 'q'}
           >
-            {x[color]}
+            <PieceIcon code={`${color}${x.p.toUpperCase()}`} className="h-full w-full" />
           </button>
         ))}
       </div>

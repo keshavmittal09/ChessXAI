@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { drawPiece } from '@/lib/pieceArt';
 
 /**
  * Landing-page world: a perspective chessboard road that the camera travels down as the page
@@ -32,7 +33,7 @@ export default function JourneyCanvas({ levelRef, onProgress, oracleActive }) {
       x: (i % 2 ? 1 : -1) * (3 + Math.random() * 7),
       z: 15 + i * 7,
       h: 2 + Math.random() * 4,
-      type: i % 3,
+      type: 'pnbrqk'[i % 6],
       fall: i % 5 === 2,
       float: i % 7 === 3,
       hit: false,
@@ -150,7 +151,7 @@ export default function JourneyCanvas({ levelRef, onProgress, oracleActive }) {
         }
         if (progress < 0.3) a.hit = false;
         const h = a.h * k;
-        const w = h * 0.27;
+        const w = h * 0.3;
         g.save();
         g.translate(x, y - lift * k);
         g.rotate((a.x > 0 ? 1 : -1) * fall * 1.43 + (a.float && !reduced ? Math.sin(t * 0.001 + a.seed) * 0.13 : 0));
@@ -159,47 +160,16 @@ export default function JourneyCanvas({ levelRef, onProgress, oracleActive }) {
         g.beginPath();
         g.ellipse(0, 0, w * 1.6, w * 0.35, 0, 0, 7);
         g.fill();
-        const grad = g.createLinearGradient(-w, 0, w, 0);
-        grad.addColorStop(0, '#122a2c');
-        grad.addColorStop(0.19, '#426c64');
-        grad.addColorStop(0.36, '#dcebe0');
-        grad.addColorStop(0.48, '#a5c7b8');
-        grad.addColorStop(0.72, '#537d70');
-        grad.addColorStop(1, '#24483f');
-        g.fillStyle = grad;
-        g.beginPath();
-        g.moveTo(-w, 0);
-        g.lineTo(-w, -h * 0.12);
-        g.bezierCurveTo(-w, -h * 0.23, -w * 0.25, -h * 0.22, -w * 0.35, -h * 0.64);
-        g.lineTo(-w * 0.65, -h * 0.69);
-        g.lineTo(w * 0.65, -h * 0.69);
-        g.lineTo(w * 0.35, -h * 0.64);
-        g.bezierCurveTo(w * 0.25, -h * 0.22, w, -h * 0.23, w, -h * 0.12);
-        g.lineTo(w, 0);
-        g.closePath();
-        g.fill();
-        g.strokeStyle = '#d9eee29c';
-        g.lineWidth = Math.max(0.65, w * 0.018);
-        g.stroke();
-        g.beginPath();
-        g.ellipse(0, -h * 0.79, w * 0.63, w * 0.63, 0, 0, 7);
-        g.fill();
-        g.stroke();
-        if (a.type === 1) {
-          g.fillRect(-w * 0.15, -h, w * 0.3, h * 0.25);
-          g.fillRect(-w * 0.48, -h * 0.93, w * 0.96, w * 0.18);
-        }
-        if (a.type === 2) {
-          g.fillRect(-w * 0.7, -h * 0.95, w * 1.4, h * 0.18);
-          for (let j = -1; j <= 1; j++) g.fillRect(j * w * 0.48 - w * 0.13, -h * 1.02, w * 0.26, h * 0.15);
-        }
-        g.strokeStyle = '#d5eee2a0';
-        g.lineWidth = Math.max(1, w * 0.035);
-        for (let j = 0; j < 3; j++) {
-          g.beginPath();
-          g.ellipse(0, -h * (0.06 + j * 0.035), w * (1 - j * 0.07), w * 0.14, 0, 0, Math.PI);
-          g.stroke();
-        }
+        drawPiece(g, a.type, h, (pg) => {
+          const m = pg.createLinearGradient(5, 0, 45, 0);
+          m.addColorStop(0, '#122a2c');
+          m.addColorStop(0.22, '#426c64');
+          m.addColorStop(0.42, '#dcebe0');
+          m.addColorStop(0.55, '#a5c7b8');
+          m.addColorStop(0.78, '#537d70');
+          m.addColorStop(1, '#24483f');
+          return m;
+        }, { shine: 'rgba(217,238,226,0.35)', stroke: '#d9eee27a' });
         g.restore();
       }
       // The Oracle rises from a luminous rift during chapter three.
@@ -239,49 +209,20 @@ export default function JourneyCanvas({ levelRef, onProgress, oracleActive }) {
         g.translate(bx, by + (1 - ease) * hh * 0.8);
         g.scale(hh, hh);
         g.globalAlpha = ease;
-        const stone = g.createLinearGradient(-0.32, 0, 0.32, -0.7);
-        stone.addColorStop(0, '#102b2d');
-        stone.addColorStop(0.4, '#73998d');
-        stone.addColorStop(0.58, '#c0ded0');
-        stone.addColorStop(1, '#24483f');
-        g.fillStyle = stone;
-        g.beginPath();
-        g.moveTo(-0.31, 0);
-        g.lineTo(-0.31, -0.09);
-        g.quadraticCurveTo(-0.25, -0.15, -0.14, -0.16);
-        g.lineTo(-0.1, -0.23);
-        g.lineTo(-0.22, -0.27);
-        g.quadraticCurveTo(-0.3, -0.53, -0.14, -0.76);
-        g.lineTo(-0.11, -0.94);
-        g.lineTo(0.02, -0.82);
-        g.lineTo(0.13, -0.91);
-        g.lineTo(0.16, -0.77);
-        g.quadraticCurveTo(0.22, -0.7, 0.25, -0.61);
-        g.lineTo(0.34, -0.48);
-        g.lineTo(0.29, -0.4);
-        g.lineTo(0.14, -0.42);
-        g.lineTo(0.02, -0.51);
-        g.quadraticCurveTo(-0.02, -0.34, 0.14, -0.23);
-        g.lineTo(0.22, -0.15);
-        g.lineTo(0.31, -0.09);
-        g.lineTo(0.31, 0);
-        g.closePath();
-        g.fill();
-        g.strokeStyle = '#b9d8ce88';
-        g.lineWidth = 0.004;
-        g.stroke();
-        g.strokeStyle = '#24483f';
-        for (let j = 0; j < 5; j++) {
-          g.beginPath();
-          g.moveTo(-0.14 + j * 0.025, -0.77 + j * 0.025);
-          g.quadraticCurveTo(-0.26 + j * 0.025, -0.58, -0.19 + j * 0.025, -0.35);
-          g.stroke();
-        }
+        drawPiece(g, 'n', 1, (pg) => {
+          const m = pg.createLinearGradient(6, 45, 44, 8);
+          m.addColorStop(0, '#102b2d');
+          m.addColorStop(0.4, '#73998d');
+          m.addColorStop(0.6, '#c0ded0');
+          m.addColorStop(1, '#24483f');
+          return m;
+        }, { shine: 'rgba(205,250,230,0.3)', stroke: '#b9d8ce88' });
+        // The Oracle's eye (Merida knight's eye sits at about x 15.5, y 17.6 of its 50-unit box).
         g.shadowColor = '#a4ffe0';
         g.shadowBlur = level * 3;
         g.fillStyle = '#c5ffe8';
         g.beginPath();
-        g.ellipse(0.13, -0.66, 0.025 + level * 0.002, 0.012, -0.2, 0, 7);
+        g.ellipse((15.5 - 25) / 41, (17.6 - 45) / 41, 0.022 + level * 0.002, 0.011, -0.5, 0, 7);
         g.fill();
         g.shadowBlur = 0;
         g.restore();

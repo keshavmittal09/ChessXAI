@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PieceIcon from '@/components/board/PieceIcon';
 import { Link } from 'react-router-dom';
 import SceneHeader from '@/components/realm/SceneHeader';
 import Segmented from '@/components/ui/Segmented';
@@ -42,7 +43,7 @@ export default function Leaderboard() {
               )}
               {data.items.map((r) => (
                 <tr key={r.username} className="bg-gradient-to-r from-[#102526dc] to-[#10252655]">
-                  <td className="px-3 py-3 font-display text-lg tabular text-accent">{String(r.rank).padStart(2, '0')}{r.rank <= 3 ? ` ${['♛', '♜', '♝'][r.rank - 1]}` : ''}</td>
+                  <td className="px-3 py-3 font-display text-lg tabular text-accent"><span className="inline-flex items-center gap-2">{String(r.rank).padStart(2, '0')}{r.rank <= 3 && <PieceIcon code={['wQ', 'wR', 'wB'][r.rank - 1]} label={`Rank ${r.rank}`} className="h-5 w-5" />}</span></td>
                   <td><Link to={`/u/${r.username}`} className="font-semibold tracking-wide hover:underline">{r.username}</Link></td>
                   <td className="font-display text-xl tabular">{r.rating}</td>
                   <td className="hidden tabular text-muted sm:table-cell">{r.games}</td>

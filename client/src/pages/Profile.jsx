@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PieceIcon from '@/components/board/PieceIcon';
 import { Link, useParams } from 'react-router-dom';
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download } from 'lucide-react';
@@ -119,7 +120,7 @@ export default function Profile() {
                   {games.items.map((g) => (
                     <tr key={g.id}>
                       <td className="py-2">
-                        <span className="mr-2 font-display" aria-label={g.color === 'w' ? 'Played white' : 'Played black'}>{g.color === 'w' ? '♔' : '♚'}</span>
+                        <PieceIcon code={g.color === 'w' ? 'wK' : 'bK'} label={g.color === 'w' ? 'Played white' : 'Played black'} className="mr-2 h-5 w-5 align-[-4px]" />
                         {g.opponent.isAI ? g.opponent.username : <Link to={`/u/${g.opponent.username}`} className="hover:underline">{g.opponent.username}</Link>}
                       </td>
                       <td><span style={{ color: OUTCOME_COLOR[g.outcome] }} className="font-semibold capitalize">{g.outcome}</span> <span className="text-xs text-muted">{REASON_TEXT[g.endReason]}</span></td>
