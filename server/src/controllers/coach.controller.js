@@ -1,4 +1,5 @@
-import { Game, Analysis } from '../models/index.js';
+import { Game } from '../models/index.js';
+import { getAnalysis } from '../services/analysis.service.js';
 import { buildFacts, explainMove, buildSummary } from '../services/coach.service.js';
 import { colorOf } from '../services/game.service.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -7,7 +8,7 @@ import { ok } from '../utils/response.js';
 async function load(gameId) {
   const game = await Game.findById(gameId);
   if (!game) throw ApiError.notFound('Game not found');
-  const analysis = await Analysis.findOne({ gameId });
+  const analysis = await getAnalysis(gameId);
   if (!analysis) throw ApiError.notFound('Run the engine analysis first');
   return { game, analysis };
 }

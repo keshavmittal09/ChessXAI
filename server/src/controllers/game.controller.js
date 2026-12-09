@@ -5,6 +5,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { ok, created } from '../utils/response.js';
 import { parseTimeControl } from '../utils/timeControl.js';
 import { emitToGame } from '../realtime/emitter.js';
+import { reviewExtras } from '../services/coach.service.js';
 
 export async function liveGames(_req, res) {
   const list = await Game.find({ status: { $in: ['WAITING', 'ACTIVE'] }, mode: { $ne: 'AI' } })
@@ -69,16 +70,23 @@ async function assertCanReview(req) {
   return game;
 }
 
+/** Analysis + instant engine notes per move + COACH-2 summaries for both sides. */
+async function withExtras(gameId, analysis) {
+  const game = await Game.findById(gameId).select('initialFen moves');
+  const { explanations, ...rest } = analysis.toObject();
+  return { ...rest, coached: Object.fromEntries(explanations instanceof Map ? explanations : Object.entries(explanations ?? {})), ...reviewExtras(game, analysis) };
+}
+
 export async function getAnalysis(req, res) {
   await assertCanReview(req);
   const a = await analysisService.getAnalysis(req.params.id);
   if (!a) throw ApiError.notFound('No analysis yet');
-  ok(res, a);
+  ok(res, await withExtras(req.params.id, a));
 }
 
 export async function postAnalysis(req, res) {
   await assertCanReview(req);
   const { analysis, cached } = await analysisService.saveAnalysis(req.params.id, req.user._id, req.body);
   if (!cached) emitToGame(req.params.id, 'analysis:ready', { gameId: req.params.id });
-  (cached ? ok : created)(res, analysis, cached ? 'Analysis already cached' : 'Analysis saved');
+  (cached ? ok : created)(res, await withExtras(req.params.id, analysis), cached ? 'Analysis already cached' : 'Analysis saved');
 }
