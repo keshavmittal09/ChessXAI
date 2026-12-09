@@ -3,17 +3,19 @@ import { Route, Routes, useNavigate, Link } from 'react-router-dom';
 import { Toaster, toast } from 'sonner';
 import Layout from '@/components/layout/Layout';
 import RequireAuth from '@/components/layout/RequireAuth';
-import Lobby from '@/pages/Lobby';
-import Auth from '@/pages/Auth';
-import Game from '@/pages/Game';
-import Challenge from '@/pages/Challenge';
+import Landing from '@/pages/Landing';
 import { useSocket } from '@/hooks/useSocket';
 import { useAuth } from '@/store/auth';
 import { useQueue } from '@/store/queue';
 import { sounds } from '@/lib/sounds';
 import Spinner from '@/components/ui/Spinner';
+import { API_URL } from '@/lib/api';
 
-// Heavy pages (charts, engine) load on demand so the lobby is fast.
+// Only the landing ships in the first bundle; every other scene (board, charts, engine) loads on demand.
+const Lobby = lazy(() => import('@/pages/Lobby'));
+const Auth = lazy(() => import('@/pages/Auth'));
+const Game = lazy(() => import('@/pages/Game'));
+const Challenge = lazy(() => import('@/pages/Challenge'));
 const PlayAI = lazy(() => import('@/pages/PlayAI'));
 const Review = lazy(() => import('@/pages/Review'));
 const Profile = lazy(() => import('@/pages/Profile'));
@@ -39,6 +41,10 @@ function GlobalSocketEvents() {
     const onLeft = () => setStatus(null);
     const onQueueError = (e) => {
       setStatus(null);
+      if (e.code === 'IN_GAME' && e.gameId) {
+        toast(e.message, { action: { label: 'Return to game', onClick: () => navigate(`/game/${e.gameId}`) } });
+        return;
+      }
       toast.error(e.message);
       if (e.code === 'BANNED') logout();
     };
@@ -82,17 +88,48 @@ function GlobalSocketEvents() {
   return null;
 }
 
+/** Free hosting sleeps when idle: tell the user while the API wakes up instead of looking broken. */
+function ServerWakeNotice() {
+  useEffect(() => {
+    let id = null;
+    const timer = setTimeout(() => {
+      id = toast.loading('Waking up the game server… (free hosting sleeps when idle, this takes up to a minute)');
+    }, 2500);
+    const ping = async (tries = 0) => {
+      try {
+        const r = await fetch(`${API_URL}/api/v1/health`, { cache: 'no-store' });
+        if (!r.ok) throw new Error();
+        clearTimeout(timer);
+        if (id !== null) toast.success('Server is awake', { id, duration: 2000 });
+      } catch {
+        if (tries < 30) setTimeout(() => ping(tries + 1), 3000);
+        else if (id !== null) toast.error('Cannot reach the game server. Please try again later.', { id });
+      }
+    };
+    ping();
+    return () => clearTimeout(timer);
+  }, []);
+  return null;
+}
+
 export default function App() {
   return (
     <>
       <GlobalSocketEvents />
-      <Toaster theme="dark" position="top-center" richColors />
+      <ServerWakeNotice />
+      <Toaster
+        theme="dark"
+        position="top-center"
+        richColors
+        toastOptions={{ style: { background: '#0d2427f2', border: '1px solid #2c4d48', color: '#f2efe4', borderRadius: 0, letterSpacing: '0.02em' } }}
+      />
       <Suspense fallback={<Spinner />}>
       <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Auth key="login" mode="login" />} />
+        <Route path="/signup" element={<Auth key="signup" mode="signup" />} />
         <Route element={<Layout />}>
-          <Route path="/" element={<Lobby />} />
-          <Route path="/login" element={<Auth mode="login" />} />
-          <Route path="/signup" element={<Auth mode="signup" />} />
+          <Route path="/play" element={<Lobby />} />
           <Route path="/game/:id" element={<Game />} />
           <Route path="/watch/:id" element={<Game spectate />} />
           <Route path="/ai" element={<RequireAuth><PlayAI /></RequireAuth>} />
@@ -102,7 +139,7 @@ export default function App() {
           <Route path="/puzzles" element={<RequireAuth><Puzzles /></RequireAuth>} />
           <Route path="/challenge/:token" element={<Challenge />} />
           <Route path="/admin" element={<RequireAuth role="ADMIN"><Admin /></RequireAuth>} />
-          <Route path="*" element={<p className="p-10 text-center text-muted">Page not found. <Link to="/" className="text-accent">Go to the lobby</Link></p>} />
+          <Route path="*" element={<p className="p-10 text-center text-muted">This path leads nowhere. <Link to="/play" className="text-glow underline">Return to the Battlefield</Link></p>} />
         </Route>
       </Routes>
       </Suspense>
