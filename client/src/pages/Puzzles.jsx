@@ -92,7 +92,7 @@ export default function Puzzles() {
           </p>
           <p aria-live="polite" className={`min-h-6 font-semibold ${state === 'solved' ? 'text-ok' : state === 'wrong' ? 'text-danger' : ''}`}>
             {state === 'solved' && `Correct! ${p.solutionSan} was the move.`}
-            {state === 'wrong' && 'Not quite, try again.'}
+            {state === 'wrong' && <>Not quite, try again. <i className="ml-1 font-display font-normal text-muted">“Dormammu, I've come to bargain.”</i></>}
             {state === 'revealed' && `The move was ${p.solutionSan}.`}
           </p>
           <div className="flex flex-wrap gap-2">
