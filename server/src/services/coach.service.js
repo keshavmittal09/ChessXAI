@@ -5,7 +5,7 @@
 import { Chess } from 'chess.js';
 import { env } from '../config/env.js';
 import { uciToMove } from './rules.service.js';
-import { evalToCp } from './classify.service.js';
+import { evalToCp, winPct } from './classify.service.js';
 
 const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const SIDE = { w: 'White', b: 'Black' };
@@ -72,31 +72,55 @@ export function buildFacts(game, analysis, ply) {
     lossPawns: analysis.lossPawns?.[i] ?? Math.max(0, (sign * (evalToCp(before) - evalToCp(after))) / 100),
     classification: analysis.classifications?.[i] ?? 'Unknown',
     mateAgainst: typeof after?.mate === 'number' && Math.sign(after.mate) === -sign,
+    mateFor: typeof after?.mate === 'number' && Math.sign(after.mate) === sign,
+    // Winning chances for the mover (0..100) before and after the move.
+    winBefore: Math.round(winPct(sign * evalToCp(before))),
+    winAfter: Math.round(winPct(sign * evalToCp(after))),
   };
 }
 
 export function templateExplanation(f) {
   const num = `${f.moveNumber}${f.moverColor === 'w' ? '.' : '...'}`;
+  const line = (arr, n) => arr.slice(0, n).join(' ');
+  const mates = f.played.includes('#');
+  const decidedLost = f.winBefore <= 8;
+  const decidedWon = f.winBefore >= 92 && f.winAfter >= 85;
+
+  if (mates) return `${num}${f.played} delivers checkmate. Game over.`;
+
   if (f.playedWasBest || f.classification === 'Best') {
-    return `${num}${f.played} was the engine's top choice${f.played.includes('#') ? ' and delivers checkmate' : `; the evaluation stays at ${f.evalAfter} (White's view)`}. ${
-      f.pv.length > 1 ? `The idea continues ${f.pv.slice(0, 4).join(' ')}.` : ''
-    }`.trim();
+    const idea = f.pv.length > 1 ? ` The idea continues ${line(f.pv, 4)}.` : '';
+    const mate = f.mateFor ? ' It keeps a forced mate on the board.' : '';
+    return `${num}${f.played} is the engine's top choice; the evaluation stays at ${f.evalAfter}.${mate}${idea}`;
   }
+
+  if (f.classification === 'Excellent' || f.classification === 'Good') {
+    const alt = f.best ? ` The engine slightly preferred ${f.best}${f.pv.length > 1 ? ` (${line(f.pv, 3)})` : ''}.` : '';
+    return `${num}${f.played} is ${f.classification === 'Excellent' ? 'an excellent' : 'a good'} move, only ${f.lossPawns.toFixed(1)} pawns from the best.${alt}`;
+  }
+
   const parts = [];
-  parts.push(
-    `${num}${f.played} is ${/^[AEIOU]/.test(f.classification) ? 'an' : 'a'} ${f.classification.toLowerCase()}: the evaluation went from ${f.evalBefore} to ${f.evalAfter} (White's view), about ${f.lossPawns.toFixed(1)} pawns lost for ${f.mover}.`,
-  );
+  const article = /^[AEIOU]/.test(f.classification) ? 'an' : 'a';
+  parts.push(`${num}${f.played} is ${article} ${f.classification.toLowerCase()}: the evaluation went from ${f.evalBefore} to ${f.evalAfter}, about ${f.lossPawns.toFixed(1)} pawns lost for ${f.mover}.`);
   if (f.refutation.length) {
-    if (f.capturedPiece) parts.push(`It allows ${f.refutation[0]}, which wins your ${f.capturedPiece}.`);
+    if (f.capturedPiece) parts.push(`It allows ${f.refutation[0]}, which wins the ${f.capturedPiece}.`);
     else if (f.mateAgainst) parts.push(`It allows a forced mate starting with ${f.refutation[0]}.`);
-    else parts.push(`The opponent's best reply is ${f.refutation.slice(0, 3).join(' ')}.`);
+    else parts.push(`The strongest reply is ${line(f.refutation, 3)}.`);
   }
-  if (f.best) {
-    parts.push(
-      `Better was ${f.best}${f.pv.length > 1 ? `, with the line ${f.pv.slice(0, 5).join(' ')}` : ''}, keeping the position around ${f.evalBefore}.`,
-    );
-  }
+  if (f.best) parts.push(`Better was ${f.best}${f.pv.length > 1 ? `, for example ${line(f.pv, 5)}` : ''}.`);
+  if (decidedLost) parts.push('The position was already lost, so this changed little in practice.');
+  else if (decidedWon) parts.push(`${f.mover} is still winning, but ${f.best ?? 'the engine move'} was the cleaner way.`);
+  else if (f.winBefore - f.winAfter >= 30) parts.push(`Winning chances dropped from ${f.winBefore}% to ${f.winAfter}%: this was a turning point.`);
   return parts.join(' ');
+}
+
+/** Engine notes for every move + summaries for both sides: instant, free, no LLM. */
+export function reviewExtras(game, analysis) {
+  const notes = game.moves.map((_, i) => {
+    const f = buildFacts(game, analysis, i + 1);
+    return f ? templateExplanation(f) : '';
+  });
+  return { notes, summary: { w: buildSummary(game, analysis, 'w'), b: buildSummary(game, analysis, 'b') } };
 }
 
 const SAN_TOKEN = /\b(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8])(?:=[QRBN])?[+#]?/g;
@@ -111,9 +135,11 @@ export function isGrounded(text, allowed) {
 
 function coachPrompt(f) {
   return [
-    'You are a friendly chess coach explaining one move to a 1200-rated player.',
+    `You are a friendly chess coach talking directly to the player who had ${f.mover === 'White' ? 'White' : 'Black'} (call them "you"), rated about 1200.`,
     'Use ONLY the facts below. Never mention any move that is not listed in "allowed moves".',
-    'Do not invent evaluations or variations. Plain language, at most 80 words, no markdown.',
+    'Do not invent evaluations or variations. Plain language, 2-3 sentences, at most 70 words, no markdown.',
+    'Explain the chess IDEA in words (development, centre control, king safety, a hanging piece, a threat, a weakened square).',
+    'Do not read out the engine line move by move; mention at most two moves by name.',
     '',
     `Position before the move (FEN): ${f.fenBefore}`,
     `Side to move: ${f.mover}`,
@@ -123,6 +149,8 @@ function coachPrompt(f) {
     `Opponent's best reply after the played move: ${f.refutation.join(' ') || 'n/a'}`,
     f.capturedPiece ? `That reply captures the mover's ${f.capturedPiece}.` : '',
     `Evaluation before: ${f.evalBefore}, after: ${f.evalAfter} (positive = good for White)`,
+    `${f.mover}'s winning chances: ${f.winBefore}% before, ${f.winAfter}% after.`,
+    'Say WHY the move is good or bad (what it allows or misses) and, if it was not best, what the better idea was. If the position was already decided, say so.',
     `Allowed moves: ${[f.played, f.best, ...f.pv, ...f.refutation].filter(Boolean).join(', ')}`,
   ]
     .filter(Boolean)
@@ -163,12 +191,17 @@ export async function explainMove(facts) {
 export function buildSummary(game, analysis, color) {
   const moments = [];
   game.moves.forEach((m, i) => {
-    if (m.by === color) moments.push({ ply: i + 1, loss: analysis.lossPawns[i] ?? 0 });
+    if (m.by !== color) return;
+    // Rank by lost winning chances, so blunders in already-decided positions don't crowd out real turning points.
+    const sign = color === 'w' ? 1 : -1;
+    const drop = winPct(sign * evalToCp(analysis.evals[i])) - winPct(sign * evalToCp(analysis.evals[i + 1]));
+    moments.push({ ply: i + 1, loss: analysis.lossPawns[i] ?? 0, drop });
   });
   const key = moments
-    .sort((a, b) => b.loss - a.loss)
+    .filter((m) => m.loss > 0.5 && m.drop > 3)
+    .sort((a, b) => b.drop - a.drop || b.loss - a.loss)
     .slice(0, 3)
-    .filter((m) => m.loss > 0.2)
+    .sort((a, b) => a.ply - b.ply)
     .map((m) => {
       const f = buildFacts(game, analysis, m.ply);
       return { ply: m.ply, san: f.played, classification: f.classification, best: f.best, lossPawns: f.lossPawns, text: templateExplanation(f) };
