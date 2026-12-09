@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import Card from '@/components/ui/Card';
+import SceneHeader from '@/components/realm/SceneHeader';
 import Button from '@/components/ui/Button';
 import Segmented from '@/components/ui/Segmented';
 import { get, patch } from '@/lib/api';
@@ -29,10 +30,10 @@ export default function Admin() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Admin</h1>
+      <SceneHeader caption="The Citadel · Keepers of order" kicker="Admin" title="Command Centre" className="!mb-0" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map(([k, v]) => (
-          <Card key={k}><p className="text-xs text-muted">{k}</p><p className="text-3xl font-bold tabular">{v}</p></Card>
+          <Card key={k}><p className="text-[10px] uppercase tracking-[0.2em] text-muted">{k}</p><p className="font-display text-4xl text-accent tabular">{v}</p></Card>
         ))}
       </div>
       <Reports onChange={loadStats} />
@@ -109,7 +110,7 @@ function Users({ onChange }) {
       action={
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-1 text-sm text-muted"><input type="checkbox" checked={flaggedOnly} onChange={(e) => { setFlaggedOnly(e.target.checked); setPage(1); }} /> Flagged only</label>
-          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search…" aria-label="Search users" className="rounded-md bg-surface-2 px-3 py-1.5 text-sm" />
+          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search…" aria-label="Search users" className="realm-input !w-40 !py-1.5 text-sm" />
         </div>
       }
     >
