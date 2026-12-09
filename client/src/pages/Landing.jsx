@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import PieceIcon from '@/components/board/PieceIcon';
 import { Link, useNavigate } from 'react-router-dom';
 import JourneyCanvas from '@/components/realm/JourneyCanvas';
 import { useAuth } from '@/store/auth';
@@ -59,7 +60,7 @@ export default function Landing() {
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[2]" style={{ boxShadow: 'inset 0 0 100px 20px #101d2455' }} />
 
       <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-accent/10 px-[4vw] py-5 text-xs tracking-[0.2em]" style={{ background: 'linear-gradient(#101d24aa, transparent)' }}>
-        <Link to="/" className="text-sm font-bold tracking-[0.45em] sm:text-base">♞ ENDGAME</Link>
+        <Link to="/" className="flex items-center gap-2 text-sm font-bold tracking-[0.45em] sm:text-base"><PieceIcon code="wN" className="h-6 w-6" /> ENDGAME</Link>
         <nav className="flex items-center gap-2" aria-label="Account">
           {user ? (
             <>

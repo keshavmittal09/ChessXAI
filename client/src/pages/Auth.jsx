@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { post } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import RealmBackdrop from '@/components/realm/RealmBackdrop';
+import { PieceStatue } from '@/components/board/PieceIcon';
 
 function Field({ id, label, error, ...props }) {
   const [show, setShow] = useState(false);
@@ -89,16 +90,13 @@ export default function Auth({ mode }) {
           />
         ))}
         {[
-          { ch: '♞', cls: 'left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 text-[clamp(150px,24vw,350px)]', delay: '0s', op: 1 },
-          { ch: '♜', cls: 'left-[10%] top-[48%] hidden md:block text-[clamp(65px,10vw,145px)]', delay: '-2s', op: 0.85 },
-          { ch: '♛', cls: 'right-[7%] top-[15%] hidden md:block text-[clamp(75px,12vw,165px)]', delay: '-3s', op: 0.8 },
+          { code: 'wN', cls: 'left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[clamp(140px,22vw,320px)]', delay: '0s', op: 1 },
+          { code: 'wR', cls: 'left-[10%] top-[48%] hidden md:block w-[clamp(60px,8vw,120px)]', delay: '-2s', op: 0.8 },
+          { code: 'wQ', cls: 'right-[7%] top-[15%] hidden md:block w-[clamp(70px,10vw,140px)]', delay: '-3s', op: 0.75 },
         ].map((p) => (
-          <div key={p.ch} className={`absolute ${p.cls}`} style={{ opacity: p.op }}>
-            <div
-              className="font-display leading-none text-[#d8f3df]"
-              style={{ animation: `float-gate 5s ease-in-out ${p.delay} infinite`, textShadow: '2px 3px #779c89,4px 6px #416c5e,7px 10px #193c35,10px 15px 25px #000', filter: 'drop-shadow(0 0 18px #b9ffdc33)' }}
-            >
-              {p.ch}
+          <div key={p.code} className={`absolute ${p.cls}`} style={{ opacity: p.op }}>
+            <div style={{ animation: `float-gate 5s ease-in-out ${p.delay} infinite`, filter: 'drop-shadow(0 0 22px #b9ffdc55) drop-shadow(0 18px 22px #000b)' }}>
+              <PieceStatue type={p.code[1]} className="w-full" />
             </div>
           </div>
         ))}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PieceIcon from '@/components/board/PieceIcon';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Maximize, Menu, Volume2, VolumeX, X } from 'lucide-react';
 import { useAuth } from '@/store/auth';
@@ -33,8 +34,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-accent/15" style={{ background: 'linear-gradient(#081b20f0, #081b20c0)', backdropFilter: 'blur(8px)' }}>
       <nav className="mx-auto flex max-w-[1400px] items-center gap-3 px-3 py-2.5 sm:px-[3vw]" aria-label="Main">
-        <Link to="/" className="mr-2 shrink-0 text-sm font-bold tracking-[0.4em]" title="Back to the journey">
-          ♞ ENDGAME
+        <Link to="/" className="mr-2 flex shrink-0 items-center gap-2 text-sm font-bold tracking-[0.4em]" title="Back to the journey">
+          <PieceIcon code="wN" className="h-6 w-6" /> ENDGAME
         </Link>
         <div className="hidden flex-1 flex-wrap items-end justify-center gap-1 lg:flex">
           {links.map((l) => (
