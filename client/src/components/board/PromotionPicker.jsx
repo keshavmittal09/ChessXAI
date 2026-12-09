@@ -8,12 +8,12 @@ const PIECES = [
 export default function PromotionPicker({ color, onPick, onCancel }) {
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60" onClick={onCancel} role="dialog" aria-label="Choose promotion piece">
-      <div className="flex gap-2 rounded-lg bg-surface p-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex gap-2 bg-surface p-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
         {PIECES.map((x) => (
           <button
             key={x.p}
             onClick={() => onPick(x.p)}
-            className="flex h-16 w-16 items-center justify-center rounded-md bg-board-light text-5xl text-black hover:bg-accent"
+            className="flex h-16 w-16 items-center justify-center bg-board-light text-5xl text-ink hover:bg-accent"
             aria-label={`Promote to ${x.name}`}
             autoFocus={x.p === 'q'}
           >
