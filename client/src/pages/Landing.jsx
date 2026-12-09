@@ -120,7 +120,6 @@ export default function Landing() {
           </button>
         ))}
       </nav>
-      <div className="fixed bottom-6 left-[5vw] z-30 hidden text-[10px] tracking-[0.3em] text-accent sm:block">{CHAPTERS[chapter].toUpperCase()}</div>
 
       <Chapter refFn={(el) => (sections.current[0] = el)} kicker="01 / The Arrival" title={<>The fallen<br />kingdom.</>} hero>
         <p className="!mt-3 font-display text-xl italic !text-glow/90">Whatever it takes.</p>
@@ -158,7 +157,7 @@ export default function Landing() {
             <span className="text-muted">~{rank.approx} Elo</span>
           </label>
           <input id="oracle-level" type="range" min={1} max={8} value={level} onChange={(e) => setLevel(Number(e.target.value))} className="w-full" />
-          <p className="my-2 text-[13px] text-muted">Choose the strength of your opponent.</p>
+          <p className="my-2 text-[13px] text-muted">{rank.quote ? <i className="font-display text-[15px] text-[#ffb27a]">“{rank.quote}”</i> : 'Choose the strength of your opponent.'}</p>
           <div className="flex gap-2">
             <button className="realm-btn realm-btn-primary flex-1" onClick={() => enter(`/ai?level=${level}`)}>Challenge</button>
             <button className="realm-btn" onClick={() => setAwakened(false)}>Close</button>
@@ -167,7 +166,7 @@ export default function Landing() {
       )}
 
       <aside className="fixed bottom-6 right-[5vw] z-30 hidden items-center gap-4 text-[11px] tracking-[0.2em] sm:flex">
-        {!oracleOpen && (
+        {chapter === 0 && !oracleOpen && (
           <>
             <button className="realm-btn !py-2.5" onClick={() => enter('/play')}>Explore realm</button>
             <span>SCROLL TO TRAVEL ↓</span>
@@ -180,7 +179,7 @@ export default function Landing() {
 
 function Chapter({ refFn, kicker, title, children, right, hero }) {
   return (
-    <section ref={refFn} className={`pointer-events-none flex h-[140vh] items-start px-[7vw] pt-[max(110px,18vh)] sm:px-[8vw] ${right ? 'justify-end' : ''}`}>
+    <section ref={refFn} className={`pointer-events-none flex h-[140vh] items-start px-[7vw] pt-[max(110px,18vh)] sm:px-[8vw] ${right ? 'justify-end md:pr-[220px]' : ''}`}>
       <article className="pointer-events-auto sticky top-[max(110px,18vh)] max-w-[650px] space-y-5 [&_p]:max-w-[380px] [&_p]:leading-relaxed [&_p]:text-[#d0e1db] [&_p]:[text-shadow:0_2px_8px_#071b1a]">
         <small className="realm-kicker">{kicker}</small>
         {hero ? <h1 className="realm-title text-[clamp(52px,min(11vw,15vh),160px)] !leading-[0.85] tracking-[-0.06em]">{title}</h1> : <h2 className="realm-title text-[clamp(44px,min(8vw,12vh),110px)]">{title}</h2>}
