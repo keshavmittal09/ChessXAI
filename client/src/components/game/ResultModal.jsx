@@ -47,11 +47,11 @@ export default function ResultModal({ open, onClose, over, myColor, white, black
           </Button>
         )}
         {!aborted && reviewId && (
-          <Link to={`/review/${reviewId}`} className="inline-flex items-center rounded-md bg-surface-2 px-4 py-2 font-semibold hover:bg-line">
+          <Link to={`/review/${reviewId}`} className="realm-btn realm-btn-primary !px-4 !py-2.5">
             Game Review
           </Link>
         )}
-        <Link to="/" className="inline-flex items-center rounded-md border border-line px-4 py-2 font-semibold hover:bg-surface-2">
+        <Link to="/play" className="inline-flex items-center border border-accent/50 px-4 py-2 text-xs uppercase tracking-[0.12em] hover:bg-accent hover:text-ink">
           Lobby
         </Link>
       </div>
