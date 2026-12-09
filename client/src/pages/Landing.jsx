@@ -144,6 +144,7 @@ export default function Landing() {
       </Chapter>
 
       <Chapter refFn={(el) => (sections.current[3] = el)} kicker="04 / The Ascent" title={<>Every move<br />has meaning.</>} right>
+        <p className="!mt-3 font-display text-xl italic !text-glow/90">We're in the endgame now.</p>
         <p>Millions of possible futures. Only a few of them end in your victory. Game review, accuracy scores and an AI coach grounded in the engine's own lines show you which one you missed.</p>
         <button className="realm-btn" onClick={() => (user ? navigate(`/u/${user.username}`) : navigate('/signup'))}>Explore review</button>
       </Chapter>

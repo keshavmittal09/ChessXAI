@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { REASON_TEXT, resultHeadline, signed } from '@/lib/format';
+import { endgameQuote } from '@/lib/quotes';
 
 /** Result screen with the exact Elo deltas (evaluators check one game by hand). */
 export default function ResultModal({ open, onClose, over, myColor, white, black, onRematch, rematchState, reviewId }) {
@@ -11,8 +12,10 @@ export default function ResultModal({ open, onClose, over, myColor, white, black
     { c: 'w', p: white },
     { c: 'b', p: black },
   ];
+  const quote = endgameQuote(over, myColor);
   return (
     <Modal open={open} onClose={onClose} title={aborted ? 'Game aborted' : resultHeadline(over.result, myColor)}>
+      {quote && <p className="-mt-1 mb-2 font-display text-lg italic text-glow/90">“{quote}”</p>}
       <p className="mb-4 text-muted">
         {aborted ? 'No moves were made in time. The game is unrated.' : `${over.result?.replace('1/2-1/2', '½-½')} · ${REASON_TEXT[over.reason] ?? over.reason}`}
       </p>
@@ -42,7 +45,7 @@ export default function ResultModal({ open, onClose, over, myColor, white, black
       )}
       <div className="flex flex-wrap gap-2">
         {onRematch && (
-          <Button onClick={onRematch} disabled={rematchState === 'sent'}>
+          <Button onClick={onRematch} disabled={rematchState === 'sent'} title="I can do this all day.">
             {rematchState === 'sent' ? 'Rematch offered…' : rematchState === 'received' ? 'Accept rematch' : 'Rematch'}
           </Button>
         )}
