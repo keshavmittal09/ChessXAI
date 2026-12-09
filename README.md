@@ -8,11 +8,11 @@ the mistakes in plain language.
 
 | Name | Roll No. | GitHub | Primary responsibility |
 |------|----------|--------|------------------------|
-| Keshav Mittal (lead) | _add_ | [@keshavmittal09](https://github.com/keshavmittal09) | Realtime lead: socket auth, game handlers, per-game lock, server clocks, reconnection, spectating |
-| Krishna Bansal | _add_ | [@Krishnabansal144](https://github.com/Krishnabansal144) | Game logic: matchmaking, end-condition detection, Elo + transactions, AI-game saving, challenges |
-| Khushi Saraswat | _add_ | [@Khushi-saraswat-007](https://github.com/Khushi-saraswat-007) | Frontend lead: board UX, clocks, game room, lobby, sounds, mobile layout |
-| Kratika Rathi | _add_ | [@kratikarathi123](https://github.com/kratikarathi123) | Analysis / AI: Stockfish worker, review page, classification + accuracy, AI coach, puzzles |
-| Khush Agnihotri | _add_ | [@Khushagnihotri](https://github.com/Khushagnihotri) | Platform: auth, admin & moderation, reports, seed data, docs (README, Postman, socket docs) |
+| Keshav Mittal | 2415800042 | [@keshavmittal09](https://github.com/keshavmittal09) | Realtime: socket auth, game handlers, per-game lock, server clocks, reconnection, spectating |
+| Krishna Bansal | 2415800046 | [@Krishnabansal144](https://github.com/Krishnabansal144) | Game logic: matchmaking, end-condition detection, Elo + transactions, AI-game saving, challenges |
+| Khushi Saraswat | 2415800044 | [@Khushi-saraswat-007](https://github.com/Khushi-saraswat-007) | Frontend lead: board UX, clocks, game room, lobby, sounds, mobile layout |
+| Kratika Rathi | 2415800045 | [@kratikarathi123](https://github.com/kratikarathi123) | Analysis / AI: Stockfish worker, review page, classification + accuracy, AI coach, puzzles |
+| Khush Agnihotri | 2415800043 | [@Khushagnihotri](https://github.com/Khushagnihotri) | Platform: auth, admin & moderation, reports, seed data, docs (README, Postman, socket docs) |
 
 ## Live Links
 
@@ -210,3 +210,8 @@ Step-by-step checklist (about 15 minutes): **[DEPLOY.md](DEPLOY.md)**.
 - Review analysis runs in the player's browser (depth 12). There is no server-side engine pool.
 - Without `AI_API_KEY` the coach uses engine-grounded template text instead of LLM prose.
 - Ratings use Elo, not Glicko-2.
+
+## Credits
+
+- Chess pieces: the **Merida** set by Armando Hernandez Marroquin (GPLv2+), as distributed by lichess.org. See `client/public/pieces/LICENSE.txt`.
+- Engine: [Stockfish](https://stockfishchess.org) (GPLv3), compiled to WebAssembly and run in a Web Worker.
