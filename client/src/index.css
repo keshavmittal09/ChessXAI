@@ -1,18 +1,27 @@
 @import 'tailwindcss';
 
+/* ENDGAME "Ascendant Realms" design tokens (from the approved UI/UX system design). */
 @theme {
-  --color-bg: #161512;
-  --color-surface: #262421;
-  --color-surface-2: #302e2b;
-  --color-line: #3a3733;
-  --color-accent: #f5a524;
-  --color-accent-strong: #ffb93d;
+  --color-bg: #081b20;
+  --color-bg-2: #101d24;
+  --color-surface: #0f2629;
+  --color-surface-2: #163331;
+  --color-line: #2c4d48;
+  --color-sage: #73998d;
+  --color-accent: #b9d8ce;
+  --color-accent-strong: #d6ffea;
+  --color-glow: #b9ffdc;
+  --color-ink: #102923;
+  --color-text: #f2efe4;
+  --color-gold: #f5a524;
   --color-board-light: #eeeed2;
   --color-board-dark: #769656;
-  --color-danger: #e5484d;
-  --color-ok: #46a758;
-  --color-muted: #a39e93;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-danger: #ff8f7a;
+  --color-ok: #7fd6a4;
+  --color-muted: #9fbdb3;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
 html,
@@ -21,29 +30,206 @@ body,
   min-height: 100%;
 }
 body {
+  margin: 0;
   background: var(--color-bg);
-  color: #ece9e4;
+  color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
 }
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-glow);
   outline-offset: 2px;
+}
+::selection {
+  background: #b9d8ce55;
 }
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3a3733;
+  background: #2c4d48;
   border-radius: 4px;
 }
+input[type='range'] {
+  accent-color: var(--color-accent);
+}
+
+/* ---------- Realm primitives ---------- */
+@layer components {
+  .realm-panel {
+    background: linear-gradient(110deg, #0a2023e6, #10252699);
+    border: 1px solid #8ec4b02e;
+    backdrop-filter: blur(6px);
+  }
+  .realm-caption {
+    letter-spacing: 0.3em;
+    font-size: 10px;
+    color: var(--color-accent);
+    text-transform: uppercase;
+  }
+  .realm-kicker {
+    display: inline-block;
+    letter-spacing: 0.3em;
+    font-size: 11px;
+    color: var(--color-accent);
+    border-bottom: 1px solid #b9d8ce77;
+    padding-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .realm-title {
+    font-family: var(--font-display);
+    font-weight: normal;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-shadow: 0 4px 35px #071b1a, 0 2px 3px #071b1a;
+  }
+  .realm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid #b9d8ce80;
+    background: #102c2bd9;
+    color: var(--color-text);
+    letter-spacing: 0.15em;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 13px 22px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 0 24px #8ef2c31c;
+    transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  }
+  .realm-btn:hover {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .realm-btn-primary {
+    background: linear-gradient(110deg, #9ad3b9, #e0f4df);
+    color: var(--color-ink);
+    border: 0;
+    font-weight: 700;
+    box-shadow: 0 8px 30px #8ef2c322;
+  }
+  .realm-btn-primary:hover {
+    box-shadow: 0 8px 40px #8ef2c366;
+    background: linear-gradient(110deg, #a9e0c6, #effff0);
+  }
+  .realm-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: linear-gradient(90deg, #102526dc, #10252655);
+    border-bottom: 1px solid #73998d40;
+  }
+  .realm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border: 1px solid #73998d77;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .realm-chip:hover {
+    border-color: var(--color-accent);
+  }
+  .realm-chip[aria-checked='true'],
+  .realm-chip[aria-pressed='true'],
+  .realm-chip:has(input:checked) {
+    background: #24483f;
+    border-color: var(--color-accent);
+  }
+  .realm-input {
+    width: 100%;
+    padding: 13px 8px;
+    background: #a8ddc608;
+    color: var(--color-text);
+    border: 0;
+    border-bottom: 1px solid var(--color-sage);
+    font: inherit;
+    outline: none;
+  }
+  .realm-input:focus {
+    border-color: #d8ffea;
+    box-shadow: 0 8px 15px -12px var(--color-glow);
+  }
+  /* Ridge-framed board with the stacked plinth shadow from the arena design. */
+  .realm-board {
+    border: 6px ridge #8cb3a2;
+    box-shadow: 0 0 0 1px #0c201e, 0 0 36px #a4e6c833, 0 22px 45px #000a;
+  }
+}
+
+@keyframes realm-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.realm-arrive {
+  animation: realm-in 0.45s ease both;
+}
+@keyframes duel-vanish {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.duel-intro {
+  animation: duel-vanish 2.4s ease forwards;
+}
+@keyframes orbit-gate {
+  from {
+    transform: translate(-50%, -50%) rotate(-20deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(340deg);
+  }
+}
+@keyframes float-gate {
+  50% {
+    transform: translateY(-22px) rotateY(18deg) rotateZ(4deg);
+  }
+}
+@keyframes mist-gate {
+  to {
+    transform: translateX(12%) scale(1.15);
+  }
+}
+@keyframes gate-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
