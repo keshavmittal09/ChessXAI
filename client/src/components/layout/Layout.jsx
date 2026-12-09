@@ -30,6 +30,9 @@ export default function Layout() {
           <Outlet />
         </Suspense>
       </main>
+      <footer className="mx-auto w-full max-w-[1400px] px-3 pb-5 text-[11px] tracking-[0.18em] text-muted/70 sm:px-[3vw]">
+        ENDGAME · BUILT BY TEAM CHESSXAI · <i className="font-display normal-case tracking-normal">“I love you 3000.”</i>
+      </footer>
     </div>
   );
 }
