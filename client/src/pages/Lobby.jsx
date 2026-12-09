@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bot, Copy, Swords, Users, Radio, Zap, Timer, Flame, Hourglass } from 'lucide-react';
 import { toast } from 'sonner';
-import Card from '@/components/ui/Card';
+import SceneHeader from '@/components/realm/SceneHeader';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import Segmented from '@/components/ui/Segmented';
@@ -41,122 +41,108 @@ export default function Lobby() {
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function join(tc) {
-    if (!user) return navigate('/login', { state: { from: '/' } });
+    if (!user) return navigate('/login', { state: { from: '/play' } });
     socket.emit('queue:join', { timeControl: tc, rated });
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-      <div className="space-y-4">
-        <Card
-          title="Quick pairing"
-          action={
-            <div className="w-44">
-              <Segmented label="Rated or casual" value={rated} onChange={setRated} options={[{ value: true, label: 'Rated' }, { value: false, label: 'Casual' }]} />
-            </div>
-          }
-        >
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {POOLS.map((pool) => {
-              const { tc, name, icon: Icon } = pool;
-              const searching = queue?.timeControl === tc;
-              return (
-                <button
-                  key={tc}
-                  onClick={() => (searching ? socket.emit('queue:leave') : join(tc))}
-                  className={`flex flex-col items-center gap-1 rounded-lg border p-5 transition-colors ${
-                    searching ? 'border-accent bg-accent/10' : 'border-line bg-surface-2 hover:border-accent/60'
-                  }`}
-                  aria-pressed={searching}
-                >
-                  <Icon className="text-accent" size={22} />
-                  <span className="text-2xl font-bold tabular">{tc}</span>
-                  <span className="text-sm text-muted">{searching ? 'Searching… (cancel)' : name}</span>
-                </button>
-              );
-            })}
-          </div>
-          {queue && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface-2 p-3 text-sm" aria-live="polite">
-              <span className="flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
-                Looking for a {queue.rated ? 'rated' : 'casual'} {queue.timeControl} opponent · rating band ±{queue.band} · {formatClock(queue.waitedMs)}
-              </span>
-              {queue.suggestAI && (
-                <Button size="sm" onClick={() => { socket.emit('queue:leave'); navigate('/ai'); }}>
-                  <Bot size={14} /> Play AI instead
-                </Button>
-              )}
-            </div>
-          )}
-        </Card>
+    <div className="ml-auto mt-[18vh] max-w-[680px] border-l border-accent/40 p-[clamp(16px,3vw,40px)] sm:mt-0" style={{ background: 'linear-gradient(90deg,#102526e8,#102526b0)', backdropFilter: 'blur(3px)' }}>
+      <SceneHeader caption="The Crossing · Gates of rivalry" kicker="Enter / Lobby" title="The Battlefield" className="!mb-3" />
+      <p className="mb-4 text-[#d0e1db]">Choose your time control and enter the battlefield.</p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card title="Play the computer">
-            <p className="mb-3 text-sm text-muted">Stockfish in your browser, 8 levels. Unrated.</p>
-            <Link to="/ai" className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 font-semibold text-black">
-              <Bot size={18} /> Play vs AI
-            </Link>
-          </Card>
-          <Card title="Challenge a friend">
-            <p className="mb-3 text-sm text-muted">Create a link with your own time control and colour.</p>
-            <Button onClick={() => (user ? setChallengeOpen(true) : navigate('/login'))}>
-              <Swords size={18} /> Create challenge
-            </Button>
-          </Card>
-        </div>
-
-        <Card title={<span className="flex items-center gap-2"><Radio size={16} className="text-danger" /> Live games</span>}>
-          {live.length === 0 ? (
-            <p className="text-sm text-muted">No live games right now. Start one!</p>
-          ) : (
-            <ul className="divide-y divide-line/60">
-              {live.map((gm) => (
-                <li key={gm.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                  <span className="truncate">
-                    <b>{gm.white?.username}</b> <span className="text-muted">({gm.white?.rating})</span> vs <b>{gm.black?.username}</b>{' '}
-                    <span className="text-muted">({gm.black?.rating})</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-3">
-                    <span className="text-muted">{gm.timeControl.label} · move {Math.ceil(gm.moveCount / 2)}</span>
-                    <Link to={`/watch/${gm.id}`} className="rounded bg-surface-2 px-2 py-1 hover:bg-line">Watch</Link>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+      <div className="mb-3 max-w-xs">
+        <Segmented label="Rated or casual" value={rated} onChange={setRated} options={[{ value: true, label: 'Rated' }, { value: false, label: 'Casual' }]} />
       </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {POOLS.map((pool) => {
+          const { tc, name, icon: Icon } = pool;
+          const searching = queue?.timeControl === tc;
+          return (
+            <button
+              key={tc}
+              onClick={() => (searching ? socket.emit('queue:leave') : join(tc))}
+              className={`flex cursor-pointer flex-col items-center gap-1 border p-4 transition-colors ${searching ? 'border-glow bg-[#24483f] shadow-[0_0_24px_#8ef2c333]' : 'border-sage/60 hover:border-accent hover:bg-[#24483f]/60'}`}
+              aria-pressed={searching}
+            >
+              <Icon className="text-accent" size={18} />
+              <span className="font-display text-3xl tabular">{tc}</span>
+              <span className="text-[10px] uppercase tracking-[0.2em] text-muted">{searching ? 'Searching… cancel' : name}</span>
+            </button>
+          );
+        })}
+      </div>
+      {queue && (
+        <div className="realm-line mt-3 !border !border-glow/30 text-sm" aria-live="polite">
+          <span className="flex items-center gap-2">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-glow" />
+            Searching for a {queue.rated ? 'rated' : 'casual'} {queue.timeControl} rival within ±{queue.band} Elo · {formatClock(queue.waitedMs)}
+          </span>
+          {queue.suggestAI && (
+            <Button size="sm" onClick={() => { socket.emit('queue:leave'); navigate('/ai'); }}>
+              <Bot size={14} /> Face the Oracle instead
+            </Button>
+          )}
+        </div>
+      )}
 
-      <div className="space-y-4">
-        <Card title="Arena">
-          <dl className="grid grid-cols-3 gap-2 text-center">
-            <div><dt className="text-xs text-muted">Online</dt><dd className="text-2xl font-bold tabular"><Users size={14} className="mr-1 inline text-ok" />{lobby.online}</dd></div>
-            <div><dt className="text-xs text-muted">Live games</dt><dd className="text-2xl font-bold tabular">{lobby.liveGames}</dd></div>
-            <div><dt className="text-xs text-muted">In queue</dt><dd className="text-2xl font-bold tabular">{lobby.inQueue}</dd></div>
-          </dl>
-        </Card>
-        {user ? (
-          <Card title="Your ratings" action={<Link to={`/u/${user.username}`} className="text-sm text-accent">Profile →</Link>}>
-            <dl className="grid grid-cols-3 gap-2 text-center">
+      <div className="mt-5 space-y-px">
+        <div className="realm-line text-sm">
+          <span className="flex items-center gap-2"><Users size={14} className="text-ok" /> Online players · <b className="tabular">{lobby.online}</b></span>
+          <span className="text-muted">Live games <b className="tabular text-text">{lobby.liveGames}</b> · In queue <b className="tabular text-text">{lobby.inQueue}</b></span>
+        </div>
+        {user && (
+          <div className="realm-line text-sm">
+            <Link to={`/u/${user.username}`} className="hover:underline">Your ratings →</Link>
+            <span className="flex gap-4">
               {['bullet', 'blitz', 'rapid'].map((c) => (
-                <div key={c} className="rounded-md bg-surface-2 p-2">
-                  <dt className="text-xs capitalize text-muted">{c}</dt>
-                  <dd className="text-xl font-bold tabular">{user.ratings?.[c]}</dd>
-                </div>
+                <span key={c} className="text-muted capitalize">
+                  {c} <b className="font-display text-lg text-text tabular">{user.ratings?.[c]}</b>
+                </span>
               ))}
-            </dl>
-          </Card>
-        ) : (
-          <Card title="Welcome to EndGame">
-            <p className="mb-3 text-sm text-muted">Rated games with server-refereed clocks, AI opponents, and an AI coach that explains your mistakes.</p>
-            <div className="flex gap-2">
-              <Link to="/signup" className="rounded-md bg-accent px-4 py-2 font-semibold text-black">Sign up</Link>
-              <Link to="/login" className="rounded-md border border-line px-4 py-2">Log in</Link>
-            </div>
-          </Card>
+            </span>
+          </div>
+        )}
+        <div className="realm-line text-sm">
+          <span>Face the Oracle · Stockfish, 8 levels, unrated</span>
+          <Link to="/ai" className="realm-btn !px-3 !py-2 !text-[11px]"><Bot size={14} /> Play vs AI</Link>
+        </div>
+        <div className="realm-line text-sm">
+          <span>Challenge a friend · share a link</span>
+          <Button size="sm" variant="ghost" onClick={() => (user ? setChallengeOpen(true) : navigate('/login', { state: { from: '/play' } }))}>
+            <Swords size={14} /> Create challenge
+          </Button>
+        </div>
+        {!user && (
+          <div className="realm-line text-sm">
+            <span>New here? Everyone starts at 1200.</span>
+            <span className="flex gap-2">
+              <Link to="/signup" className="realm-btn realm-btn-primary !px-3 !py-2 !text-[11px]">Sign up</Link>
+              <Link to="/login" className="realm-btn !px-3 !py-2 !text-[11px]">Log in</Link>
+            </span>
+          </div>
         )}
       </div>
+
+      <h2 className="mb-2 mt-6 flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-accent">
+        <Radio size={14} className="text-danger" /> The Observatory · Live games
+      </h2>
+      {live.length === 0 ? (
+        <p className="text-sm text-muted">No live games right now. Start one!</p>
+      ) : (
+        <ul className="space-y-px">
+          {live.map((gm) => (
+            <li key={gm.id} className="realm-line text-sm">
+              <span className="min-w-0 truncate">
+                <b>{gm.white?.username}</b> <span className="text-muted">({gm.white?.rating})</span> vs <b>{gm.black?.username}</b> <span className="text-muted">({gm.black?.rating})</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-3">
+                <span className="text-muted">{gm.timeControl.label} · move {Math.ceil(gm.moveCount / 2)}</span>
+                <Link to={`/watch/${gm.id}`} className="realm-btn !px-3 !py-1.5 !text-[11px]">Watch</Link>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <ChallengeModal open={challengeOpen} onClose={() => setChallengeOpen(false)} />
     </div>
@@ -189,7 +175,7 @@ function ChallengeModal({ open, onClose }) {
         <div className="space-y-3">
           <p className="text-sm text-muted">Share this link. The game starts as soon as your friend accepts; keep this tab open.</p>
           <div className="flex gap-2">
-            <input readOnly value={link} className="min-w-0 flex-1 rounded-md bg-surface-2 px-2 text-sm" aria-label="Challenge link" onFocus={(e) => e.target.select()} />
+            <input readOnly value={link} className="realm-input min-w-0 flex-1 !py-2 text-sm" aria-label="Challenge link" onFocus={(e) => e.target.select()} />
             <Button size="sm" onClick={() => navigator.clipboard.writeText(link).then(() => toast.success('Link copied'))}>
               <Copy size={14} /> Copy
             </Button>
@@ -207,7 +193,7 @@ function ChallengeModal({ open, onClose }) {
             <Segmented label="Mode" value={rated} onChange={setRated} options={[{ value: false, label: 'Casual' }, { value: true, label: 'Rated' }]} />
           </label>
           <label className="block text-sm">Send directly to (optional)
-            <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="username" className="mt-1 w-full rounded-md bg-surface-2 px-3 py-2" />
+            <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="username" className="realm-input mt-1" />
           </label>
           <Button onClick={create} disabled={busy} className="w-full">Create link</Button>
         </div>
