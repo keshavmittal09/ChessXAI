@@ -1,4 +1,5 @@
 import { User } from '../models/User.js';
+import { Game } from '../models/Game.js';
 import * as matchmaking from '../services/matchmaking.service.js';
 import * as games from '../services/game.service.js';
 import { parseTimeControl } from '../utils/timeControl.js';
@@ -16,6 +17,9 @@ export function registerQueueHandlers(io, socket) {
       socket.emit('queue:error', { code: 'BANNED', status: 403, message: 'Your account is banned' });
       return socket.disconnect(true);
     }
+    // One live game at a time: a player still in a human game cannot queue for another.
+    const busy = await Game.exists({ status: { $in: ['WAITING', 'ACTIVE'] }, mode: { $ne: 'AI' }, $or: [{ white: user._id }, { black: user._id }] });
+    if (busy) return socket.emit('queue:error', { code: 'IN_GAME', message: 'Finish your current game first', gameId: String(busy._id) });
     matchmaking.join({ userId: user._id, username: user.username, ratings: user.ratings, timeControl, rated: Boolean(rated) });
     io.to(userRoom(me.id)).emit('queue:joined', matchmaking.status(me.id));
     await runMatching(io);
