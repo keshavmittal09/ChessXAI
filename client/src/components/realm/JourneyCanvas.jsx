@@ -6,11 +6,11 @@ import { drawPiece } from '@/lib/pieceArt';
  * scrolls, monumental gates, falling stone pieces, and the Oracle (AI) rising in chapter three.
  * `levelRef.current` (1..8) brightens the Oracle's eye; `onProgress(p)` reports scroll 0..1.
  */
-export default function JourneyCanvas({ levelRef, onProgress, oracleActive }) {
+export default function JourneyCanvas({ levelRef, onProgress, oracleActive, onImpact }) {
   const ref = useRef(null);
-  const cb = useRef({ onProgress, oracleActive });
+  const cb = useRef({ onProgress, oracleActive, onImpact });
   useEffect(() => {
-    cb.current = { onProgress, oracleActive };
+    cb.current = { onProgress, oracleActive, onImpact };
   });
 
   useEffect(() => {
@@ -145,6 +145,7 @@ export default function JourneyCanvas({ levelRef, onProgress, oracleActive }) {
         const k = f / z;
         if (a.fall && progress >= 0.95 && !a.hit && !reduced) {
           a.hit = true;
+          cb.current.onImpact?.();
           shake = 8;
           waves.push({ x, y, r: 0, life: 1 });
           for (let n = 0; n < 35; n++) debris.push({ x, y, vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 8, life: 1, r: 1 + Math.random() * 5 });
@@ -155,7 +156,8 @@ export default function JourneyCanvas({ levelRef, onProgress, oracleActive }) {
         g.save();
         g.translate(x, y - lift * k);
         g.rotate((a.x > 0 ? 1 : -1) * fall * 1.43 + (a.float && !reduced ? Math.sin(t * 0.001 + a.seed) * 0.13 : 0));
-        g.globalAlpha = Math.min(1, (110 - z) / 24);
+        // Fade in from the distance, and out again as a piece passes the camera, so nothing huge covers the text.
+        g.globalAlpha = Math.max(0, Math.min(1, (110 - z) / 24, (z - 5) / 9));
         g.fillStyle = '#101d2466';
         g.beginPath();
         g.ellipse(0, 0, w * 1.6, w * 0.35, 0, 0, 7);

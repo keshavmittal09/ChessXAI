@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { post } from '@/lib/api';
 import { useAuth } from '@/store/auth';
+import { sounds } from '@/lib/sounds';
 import RealmBackdrop from '@/components/realm/RealmBackdrop';
 import { PieceStatue } from '@/components/board/PieceIcon';
 
@@ -62,9 +63,10 @@ export default function Auth({ mode }) {
       const body = signup ? { username: v.username, email: v.email, password: v.password } : { login: v.login, password: v.password };
       const data = await post(signup ? '/auth/register' : '/auth/login', body);
       setFlash(true);
+      sounds.gate();
       setTimeout(() => {
         setSession(data.token, data.user);
-        navigate(loc.state?.from ?? '/play', { replace: true });
+        navigate(loc.state?.from ?? '/', { replace: true });
       }, 450);
     } catch (err) {
       if (err.details) setErrors(Object.fromEntries(err.details.map((d) => [d.path, d.message])));
